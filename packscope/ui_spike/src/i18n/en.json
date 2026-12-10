@@ -1,0 +1,28 @@
+{
+  "banner": {
+    "synthetic": "SYNTHETIC DATA PROTOTYPE — Simulated fixtures only; no live hardware connected or scientifically validated.",
+    "tier1": "Tier 1: Software / Block Timing",
+    "tier1Detail": "Host monotonic & callback timestamps only. Not qualified for Tier 2 ERP/ASSR/phase or closed-loop onset latency."
+  },
+  "modes": {
+    "prepare": "Prepare",
+    "run": "Run Session",
+    "review": "Review & Compare"
+  },
+  "layers": {
+    "recorded": "Recorded",
+    "derived": "Derived",
+    "reported": "Participant-Reported",
+    "interpretation": "Interpretation / Notes"
+  },
+  "apps": {
+    "packscope": "PackScope",
+    "hemiscope": "Hemiscope"
+  },
+  "actions": {
+    "stop": "STOP SESSION",
+    "provenance": "Provenance Drawer",
+    "themeDark": "Dark",
+    "themeLight": "Light"
+  }
+}
