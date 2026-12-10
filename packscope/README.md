@@ -796,3 +796,7 @@ metrics still require finite values. JSON serialization marks such values with
 ## Related project: Hemiscope
 
 [Hemiscope's project direction](docs/HEMISCOPE_PROJECT_DIRECTION.md) describes a proposed companion application for auditory-stimulation and EEG research. The direction is to share stable, domain-neutral EEG infrastructure with PackScope while keeping Hemiscope's audio experiments, interface, and reporting independent. This is a planning document; it does not add Hemiscope runtime features or change PackScope's current scope.
+
+## Research-informed development plan
+
+See the [research development roadmap](docs/RESEARCH_DEVELOPMENT_ROADMAP.md) for the snapshot-specific acquisition and analysis audit, proposed shared measurement foundation, PackScope exposure/gaze/sensory milestones, Hemiscope open-loop audio milestones and gated research backlog. See the [shared UI direction](docs/RESEARCH_WORKBENCH_UI_DESIGN.md) for the proposed independent workspaces. These are planning documents, not claims of implementation or hardware validation.
