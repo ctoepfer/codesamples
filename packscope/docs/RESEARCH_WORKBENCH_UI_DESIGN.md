@@ -161,3 +161,15 @@ No frontend framework, repository split or widget library is selected by this do
 - [ ] Export preserves provenance and honors consent scope.
 
 The initial concept images are static visual studies. The next design artifact should be an actual interactive prototype, not merely another screenshot.
+
+## 10. Research-informed UI refinements
+
+The [research development roadmap](RESEARCH_DEVELOPMENT_ROADMAP.md) adds these acceptance requirements to the visual concepts:
+
+- Shared preflight: consent by modality, actual channel/role/unit/reference, device route and session mode; distinguish signal contact, eligibility, freshness and physical timing qualification. No universal green "synced" chip. Inspect clock domain, mapping interval and uncertainty; show planned/requested/observed events separately.
+- Recording library: incomplete/recovered/finalized status, loss counts, interruptions, storage/write faults, device segment boundaries and provenance. Replay does not silently repair gaps; derivative export is versioned and permission-checked.
+- PackScope calibration: separate training-fit and independent per-target errors, drift and uncertainty relative to AOI separation; show ambiguous regions and invalid trials. Exposure ledger shows planned/visible/usable duration, fixation presence/censoring and distinct missing values; report participant/trial counts and fixed heatmap comparison scales. Sensory forms distinguish expectation, blind experience and informed experience; directly measured comprehension/choice remain separate.
+- Hemiscope preflight: channel routing/swap/mono checks, comfortable participant-approved level, dBFS versus calibrated SPL, route verification, non-auditory stop. Protocol editor versions neutral-coded conditions, synthesis layers, seeds/hashes and allocation; preview separate from capture. Timeline shows delivery deviations/underruns; audio spectrum distinct from EEG, with full spectra and declared baseline/window. Self-report includes expectancy, pleasantness, detectability and condition guess only when protocol specifies them.
+- Future feedback screen (not first prototype): explicit armed/active/degraded/paused/faulted state, feature age and quality, requested versus bounded/rendered adjustment audit, neutral fallback and prominent stop; no rewards on stale data, no connectivity control or mental-state meter. Hide or disable unqualified endpoint controls with reasons.
+
+Synthetic clickable prototypes can exercise all these states before hardware connection; no synthetic result is live data. No new framework is selected.
