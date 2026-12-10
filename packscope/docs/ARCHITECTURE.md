@@ -52,7 +52,7 @@ flowchart LR
 | Contract | Produced by | Key properties | Deliberately not claimed |
 | --- | --- | --- | --- |
 | `BandPowerSnapshot` | Arduino Brain CSV and ThinkGear serial adapters | Device-derived relative bands, poor-signal value, eSense fields, host receipt time | Raw bilateral EEG, F3/F4 asymmetry, a universal focus score |
-| `EegFrame` | BrainFlow and LSL adapters | Raw channels × samples, timestamps, explicit channel labels, sample rate and provenance | A common voltage unit without device metadata; inferred electrode locations |
+| `EegFrame` | BrainFlow, Muse MU-02, and LSL adapters | Raw channels × samples, timestamps, explicit channel labels, sample rate and provenance | A common voltage unit without device metadata; inferred electrode locations |
 | `GazeSample` | A calibrated source | Validity flag, top-left-origin normalized display coordinate, calibration ID | Dedicated-tracker accuracy from a webcam feature alone |
 | `MetricResult` | Signal-processing functions | Value or typed reason for unavailability, processing details | Emotion, diagnosis, intent, or causal attribution |
 | `WindowAttribution` | Multimodal join | Fixation dwell overlapping a metric window by ROI | Evidence that an ROI caused the metric change |
@@ -74,6 +74,8 @@ Both MindFlex paths expose a single-channel device's *relative* band values. The
 A practical FAA-capable start is Cyton with an electrode montage that explicitly labels both `F3` and `F4`. Cyton provides eight channels at 250 Hz; Cyton+Daisy increases channel count but has a documented 125 Hz sampling-rate tradeoff; Ganglion provides four channels at 200 Hz. The exact electrode placement, reference, sampling rate, and hardware quality must be recorded for every session.[5]
 
 ### Lab Streaming Layer
+
+`MuseMu02Source` wraps `BrainFlowEegSource` for the Muse MU-02 (BrainFlow `MUSE_2016_BOARD` over native BLE, or `MUSE_2016_BLED_BOARD` through a BLED112 dongle). The montage is fixed by the hardware (TP9/AF7/AF8/TP10, Fpz reference, 256 Hz), so the adapter supplies labels itself. Before connecting, it checks them against `BoardShim.get_eeg_names()` and raises `ConfigurationError` on any mismatch. Frames carry `source="muse_mu02"` and record the connection type, reference, and dry-electrode provenance. `frontal_asymmetry_possible` is `False` because there is no F3/F4. An AF7/AF8 asymmetry must be requested explicitly through `frontal_alpha_asymmetry(..., left_channel="AF7", right_channel="AF8")` and reported under those labels. `muse_mu02_lsl_config()` gives the matching `LslEegConfig` for muselsl streams.
 
 `LslEegSource` is an optional bridge for acquisition systems already exposing a unique LSL EEG stream. It does not make synchronization promises merely because LSL is present. Stream identity, timestamp origin, channel schema, and clock-correction procedure must be persisted alongside the recording. For high-value studies, record raw LSL streams into an interoperable archival format and conduct final clock correction offline.[6]
 
@@ -105,7 +107,7 @@ Raw EEG, gaze traces, and camera video can be sensitive. PackScope is intentiona
 packscope/
 ├── src/packscope/
 │   ├── analysis/             # Quality gates, PSD features, baseline, fixation, attribution
-│   ├── devices/              # Arduino CSV, ThinkGear serial/parser, BrainFlow, LSL
+│   ├── devices/              # Arduino CSV, ThinkGear serial/parser, BrainFlow, Muse MU-02, LSL
 │   ├── gaze/                 # Display geometry, calibration, MediaPipe feature extraction
 │   ├── reporting/            # ROIs and gaze-density heatmap renderer
 │   ├── models.py             # Validated shared contracts

@@ -17,13 +17,14 @@ Historically, this kind of combined eye-tracking and EEG research has largely li
 
 *PackScope combines visual-stimulus research with time-aligned EEG and gaze measurements while keeping interpretation separate from observation.*
 
-The project supports three distinct EEG input paths from the first commit:
+The project supports these EEG input paths:
 
 | Input path | PackScope integration | What it provides | What it cannot provide |
 | --- | --- | --- | --- |
 | **MindFlex / NeuroSky / ThinkGear** | Direct pyserial source and independent documented packet parser | Poor signal, eSense fields, raw wave if emitted, relative device-derived bands | Bilateral F3/F4 alpha asymmetry or a validated psychological score |
 | **MindFlex + Arduino Brain** | Strict decoder and pyserial source for the upstream `readCSV()` eleven-column output | Signal quality, Attention/Meditation fields, relative eight-band snapshots | Raw bilateral EEG; an Arduino bridge does not make the one-electrode device multichannel |
 | **OpenBCI** | Optional BrainFlow source with explicit channel-to-electrode mapping | Timestamped raw multichannel EEG frames and PSD features; FAA only with both mapped F3 and F4 | Automatic electrode-location inference or universal data quality claims |
+| **Muse MU-02 (Muse 2016)** | Optional BrainFlow source (native BLE or BLED112) with the fixed TP9/AF7/AF8/TP10 montage verified at startup, plus a muselsl LSL schema helper | Timestamped raw four-channel EEG at 256 Hz; an explicitly requested, separately labelled AF7/AF8 alpha asymmetry | F3/F4 FAA (the headband has no F3/F4 electrodes), impedance values, or validated psychological scores |
 | **Existing LSL stream** | Optional LSL source with unambiguous discovery | Timestamped raw EEG frame for a declared channel schema | Guaranteed synchronization merely because the data arrived through LSL |
 
 The gaze layer is equally explicit. It uses a top-left-origin normalized coordinate space, requires a recorded calibration, and can accept either an external dedicated tracker adapter or an optional MediaPipe webcam feature extractor. MediaPipe landmarks are input features—not validated gaze points—and are not turned into gaze coordinates until a display calibration has been fit.[1]
@@ -151,6 +152,20 @@ python -m pip install -e '.[lsl]'
 python -m pip install -e '.[webcam]'
 ```
 
+### One-step runner (Linux/macOS)
+
+`packscope.sh` creates `.venv` on first use, installs PackScope into it, and runs the CLI. It reinstalls only when `pyproject.toml` changes or a new extra is requested. Extras accumulate across runs.
+
+```bash
+./packscope.sh doctor                                   # any CLI command passes through
+./packscope.sh example                                  # list example scripts
+PACKSCOPE_EXTRAS=brainflow ./packscope.sh example muse_mu02_capture --name Muse-1A2B
+./packscope.sh test -q                                  # installs the dev extra and runs pytest
+./packscope.sh setup                                    # force a reinstall
+```
+
+`PACKSCOPE_VENV` and `PACKSCOPE_PYTHON` override the environment location and the interpreter used to create it.
+
 ## Getting the Data
 
 PackScope supports several EEG acquisition paths because the available hardware can vary dramatically in capability.
@@ -236,6 +251,35 @@ else:
 ### Existing LSL streams
 
 PackScope can also consume a declared Lab Streaming Layer EEG stream, allowing it to participate in larger experimental setups without owning every device integration itself.
+
+### Muse MU-02 (Muse 2016)
+
+The MU-02 is a consumer four-channel dry-electrode headband with a fixed montage: TP9, AF7, AF8, and TP10, referenced to Fpz and sampled at 256 Hz. Because the electrode positions are set by the hardware, `MuseMu02Source` supplies the labels itself. At startup it checks them against BrainFlow's own board description and refuses to run if the order differs, rather than guessing.[5]
+
+```bash
+python -m pip install 'packscope[brainflow]'
+python examples/muse_mu02_capture.py --name Muse-1A2B        # native Bluetooth LE
+python examples/muse_mu02_capture.py --bled112 /dev/ttyACM0  # BLED112 dongle
+```
+
+```python
+from packscope.analysis import frontal_alpha_asymmetry
+from packscope.devices import MuseMu02Config, MuseMu02Source
+
+source = MuseMu02Source(MuseMu02Config(device_name="Muse-1A2B"))
+source.start()
+try:
+    frame = source.read_frame(max_samples=1_200)   # channels: TP9, AF7, AF8, TP10
+finally:
+    source.stop()
+
+frontal_alpha_asymmetry(frame)                     # insufficient_channels: no F3/F4
+frontal_alpha_asymmetry(frame, left_channel="AF7", right_channel="AF8")
+```
+
+The headband has no F3 or F4 electrodes, so the default FAA convention is unavailable and `capabilities.frontal_asymmetry_possible` is `False`. You can request an AF7/AF8 asymmetry explicitly. It is a different, lateral-frontal convention: the result records its channel names, and it should be reported under those names, never as F3/F4 FAA. Dry electrodes are sensitive to fit, hair, and movement, and BrainFlow exposes no impedance values for this board. The raw-EEG quality gates therefore matter more here than with gel-electrode systems.
+
+If the headband is already streaming through `muselsl stream`, pass `muse_mu02_lsl_config()` to `LslEegSource`. It declares muselsl's five-column schema (`TP9, AF7, AF8, TP10, Right AUX`) at 256 Hz.
 
 ---
 
@@ -539,6 +583,7 @@ src/packscope/
 │   ├── arduino_csv.py    # kitschpatrol Brain readCSV decoder
 │   ├── arduino_serial.py
 │   ├── brainflow.py      # Optional OpenBCI / BrainFlow raw EEG source
+│   ├── muse.py           # Muse MU-02 fixed-montage source (BrainFlow) + muselsl schema
 │   └── lsl.py            # Optional LSL EEG source
 ├── gaze/
 │   ├── base.py           # Display coordinate and source contracts

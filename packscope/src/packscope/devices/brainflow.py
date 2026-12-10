@@ -27,6 +27,7 @@ class BrainFlowConfig:
     timeout_s: int = 15
     channel_labels: dict[int, str] = field(default_factory=dict)
     device_id: str = "brainflow-device"
+    serial_number: str | None = None
 
 
 class BrainFlowEegSource:
@@ -74,7 +75,7 @@ class BrainFlowEegSource:
             ) from error
 
         parameters = BrainFlowInputParams()
-        for name in ("serial_port", "mac_address", "ip_address", "ip_port", "timeout"):
+        for name in ("serial_port", "mac_address", "serial_number", "ip_address", "ip_port", "timeout"):
             configured_name = "timeout_s" if name == "timeout" else name
             value = getattr(self._config, configured_name)
             if value is not None:
