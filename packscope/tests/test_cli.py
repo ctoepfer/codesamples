@@ -83,11 +83,13 @@ assert main(["generate-heatmap", "missing.json", "--output", "unused.png"]) == 2
     assert "Optional dependency" in result.stderr
 
 
-def test_missing_matplotlib(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+def test_missing_reporting_dependency_for_heatmap(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     original = builtins.__import__
 
     def guarded(name: str, *args: object, **kwargs: object) -> object:
-        if name.startswith("matplotlib"):
+        if name == "PIL" or name.startswith("PIL."):
             raise ImportError("blocked for test")
         return original(name, *args, **kwargs)
 
@@ -248,7 +250,7 @@ def test_cli_animate_scanpath_missing_gaze_file(tmp_path: Path) -> None:
 
 
 def test_heatmap(tmp_path: Path) -> None:
-    pytest.importorskip("matplotlib")
+    pytest.importorskip("PIL")
     path = tmp_path / "gaze.json"
     path.write_text(
         json.dumps(

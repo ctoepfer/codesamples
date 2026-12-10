@@ -16,6 +16,7 @@ import numpy as np
 
 from packscope.analysis.fixations import detect_fixations
 from packscope.analysis.quality import EegQualityConfig, assess_eeg_quality
+from packscope.gaze.quality import is_eligible_gaze
 from packscope.models import ArtifactPath, EegFrame, GazeSample, MetricReason, MetricResult, MetricStatus
 
 
@@ -64,15 +65,7 @@ def _save(animation: Any, writer: Any, output: Path) -> None:
 
 
 def _valid_gaze(sample: GazeSample) -> bool:
-    return (
-        sample.valid
-        and bool(sample.calibration_id)
-        and not sample.quality_flags
-        and sample.x_norm is not None
-        and sample.y_norm is not None
-        and 0 <= sample.x_norm <= 1
-        and 0 <= sample.y_norm <= 1
-    )
+    return is_eligible_gaze(sample, require_calibration=True)
 
 
 def _gaze_timeline(samples: list[GazeSample], fps: int) -> tuple[list[float], list[list[GazeSample]]]:

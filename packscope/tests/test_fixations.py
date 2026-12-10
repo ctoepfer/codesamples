@@ -8,7 +8,7 @@ from packscope.models import GazeSample
 
 
 def sample(time: float) -> GazeSample:
-    return GazeSample(time, True, 0.5, 0.5)
+    return GazeSample(time, True, 0.5, 0.5, calibration_id="test-cal")
 
 
 @pytest.mark.parametrize("samples", [[], [sample(0)], [sample(0), sample(0.05)]])

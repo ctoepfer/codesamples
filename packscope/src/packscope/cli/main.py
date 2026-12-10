@@ -39,6 +39,7 @@ def build_parser() -> argparse.ArgumentParser:
         command_parser.add_argument("--flatline-duration-s", type=float)
     heatmap = subparsers.add_parser("generate-heatmap", help="render calibrated gaze density from a JSON log")
     heatmap.add_argument("path", type=Path)
+    heatmap.add_argument("--stimulus", type=Path, help="optional exact displayed stimulus image")
     heatmap.add_argument("--output", type=Path, required=True)
     scanpath = subparsers.add_parser("animate-scanpath", help="export a calibrated gaze replay as GIF or MP4")
     scanpath.add_argument("--gaze-file", type=Path, required=True)
@@ -125,33 +126,17 @@ def _run_command(args: argparse.Namespace) -> int:
         return 0
     if args.command == "generate-heatmap":
         try:
-            import matplotlib
-
-            matplotlib.use("Agg")
-            import matplotlib.pyplot as plt
-            import numpy as np
+            import numpy as _np  # noqa: F401
+            from PIL import Image as _Image  # noqa: F401
         except ImportError as error:
             from packscope.errors import OptionalDependencyError
 
-            raise OptionalDependencyError("matplotlib/numpy", "reporting") from error
+            raise OptionalDependencyError("Pillow/numpy", "reporting") from error
         from packscope.io.logs import read_gaze_log
+        from packscope.reporting.heatmap import render_gaze_heatmap
 
-        samples = [s for s in read_gaze_log(args.path) if s.valid and s.calibration_id and not s.quality_flags]
-        if not samples:
-            raise ValueError("No valid calibrated gaze samples available.")
-        density, _, _ = np.histogram2d(
-            [s.y_norm for s in samples], [s.x_norm for s in samples], bins=64, range=((0, 1), (0, 1))
-        )
-        figure, axis = plt.subplots()
-        try:
-            plotted = axis.imshow(density, origin="upper", extent=(0, 1, 1, 0), cmap="viridis")
-            axis.set(xlabel="Normalized x", ylabel="Normalized y", title="Gaze sample density")
-            figure.colorbar(plotted, ax=axis, label="Sample count")
-            args.output.parent.mkdir(parents=True, exist_ok=True)
-            figure.savefig(args.output)
-        finally:
-            plt.close(figure)
-        print(f"Rendered {len(samples)} calibrated samples to {args.output}")
+        plotted = render_gaze_heatmap(args.stimulus, args.output, read_gaze_log(args.path))
+        print(f"Rendered {plotted} calibrated samples to {args.output}")
         return 0
     from packscope.analysis.quality import EegQualityConfig, assess_eeg_quality
     from packscope.analysis.spectral import frontal_alpha_asymmetry
