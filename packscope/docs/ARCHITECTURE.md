@@ -243,3 +243,7 @@ noise and gaze allocation; they are not neural estimates. Study designs comparin
 packaging expectation and sensory experience must retain those as separately
 identified conditions and questionnaires; this module does not infer or subtract
 an undeclared expectation score from a taste rating.
+
+## Proposed measurement-foundation evolution
+
+The [research development roadmap](RESEARCH_DEVELOPMENT_ROADMAP.md) records a snapshot-specific implementation audit and proposed corrective work. It takes precedence over earlier aspirational descriptions when planning validation; this architecture document continues to describe the current reference implementation, not a certified recording system. Confirm audit findings against the implementation before fixing them. In particular, do not assume compatible timestamps, independent gaze validation, consent enforcement at capture, or reliable raw EEG transport solely from existing interfaces. Preserve existing adapters and CLI compatibility while introducing explicit channel roles/units, original clock evidence, event identity, quality/freshness, recoverable native archives and versioned derivatives. Keep gaze, ROI, sensory and the current offline runner in PackScope. Extract shared primitives only as Hemiscope actually consumes them. A small in-process Python foundation is the proposed initial direction; daemons and repository splitting are deferred.
