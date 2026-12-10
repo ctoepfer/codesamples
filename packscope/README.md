@@ -791,3 +791,8 @@ or PSD windows because GIF writers buffer frames in memory. Successful results
 contain an explicit `ArtifactPath` string, separate from numeric scores; numeric
 metrics still require finite values. JSON serialization marks such values with
 `value_type: "artifact_path"` for an unambiguous round trip.
+
+
+## Related project: Hemiscope
+
+[Hemiscope's project direction](docs/HEMISCOPE_PROJECT_DIRECTION.md) describes a proposed companion application for auditory-stimulation and EEG research. The direction is to share stable, domain-neutral EEG infrastructure with PackScope while keeping Hemiscope's audio experiments, interface, and reporting independent. This is a planning document; it does not add Hemiscope runtime features or change PackScope's current scope.
