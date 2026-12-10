@@ -31,6 +31,7 @@ class ArduinoBrainSerialSource:
         self._serial: object | None = None
         self._decoder = ArduinoBrainCsvDecoder(device_id=config.device_id)
         self._buffer = bytearray()
+        self._discarding_overlong_line = False
 
     @property
     def lines_decoded(self) -> int:
@@ -66,6 +67,7 @@ class ArduinoBrainSerialSource:
             raise OptionalDependencyError("pyserial", "serial") from error
         self._serial = serial.Serial(self._config.port, self._config.baud_rate, timeout=0.0)
         self._buffer.clear()
+        self._discarding_overlong_line = False
 
     def stop(self) -> None:
         """Close the USB serial port and clear any partial-line buffer."""
@@ -75,6 +77,7 @@ class ArduinoBrainSerialSource:
             finally:
                 self._serial = None
                 self._buffer.clear()
+                self._discarding_overlong_line = False
 
     def _fill_buffer(self) -> None:
         assert self._serial is not None
@@ -88,10 +91,6 @@ class ArduinoBrainSerialSource:
             chunk = self._serial.readline()  # type: ignore[union-attr]
         if chunk:
             self._buffer.extend(chunk)
-            if len(self._buffer) > self._config.max_buffer_bytes:
-                # Drop overlong unterminated noise while retaining the newest tail to resync.
-                del self._buffer[: -self._config.max_buffer_bytes]
-                self._decoder.lines_rejected += 1
 
     def read_snapshot(self) -> BandPowerSnapshot | None:
         """Decode one complete newline-terminated line, preserving partial chunks across polls."""
@@ -100,10 +99,24 @@ class ArduinoBrainSerialSource:
         self._fill_buffer()
         while True:
             newline_at = self._buffer.find(b"\n")
+            if self._discarding_overlong_line:
+                if newline_at < 0:
+                    self._buffer.clear()
+                    return None
+                del self._buffer[: newline_at + 1]
+                self._discarding_overlong_line = False
+                continue
             if newline_at < 0:
+                if len(self._buffer) > self._config.max_buffer_bytes:
+                    self._buffer.clear()
+                    self._discarding_overlong_line = True
+                    self._decoder.lines_rejected += 1
                 return None
             raw_line = bytes(self._buffer[: newline_at + 1])
             del self._buffer[: newline_at + 1]
+            if len(raw_line) > self._config.max_buffer_bytes:
+                self._decoder.lines_rejected += 1
+                return None
             if not raw_line.strip():
                 continue
             try:

@@ -34,16 +34,17 @@ class ThinkGearSerialSource:
     def capabilities(self) -> DeviceCapabilities:
         return DeviceCapabilities(
             source_name="thinkgear_serial",
-            raw_eeg=True,
+            raw_eeg=False,
             frontal_asymmetry_possible=False,
             has_signal_quality=True,
             sample_rate_hz=None,
             notes=(
                 "Single-channel ThinkGear data cannot produce bilateral F3/F4 alpha asymmetry.",
-                "Single-channel raw_wave integers (when emitted by hardware) are exposed via read_packets(); "
-                "read_snapshots() returns band-power snapshots only.",
-                "Band powers and eSense values are device-supplied relative measurements.",
+                "Does not emit timestamped multichannel EegFrame blocks (raw_eeg=False); single-channel raw_wave "
+                "integers (when emitted by hardware) are exposed via read_packets() with host receipt time only.",
+                "read_snapshots() returns device-supplied relative band-power snapshots only.",
             ),
+            raw_wave_packets=True,
         )
 
     def start(self) -> None:

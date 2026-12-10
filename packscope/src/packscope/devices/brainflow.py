@@ -38,7 +38,7 @@ class BrainFlowConfig:
     device_id: str = "brainflow-device"
     serial_number: str | None = None
     channel_index_mode: Literal["board_row", "eeg_ordinal"] = "board_row"
-    units: str = "uV"
+    units: str = "unspecified"
 
     def __post_init__(self) -> None:
         if self.channel_index_mode not in ("board_row", "eeg_ordinal"):

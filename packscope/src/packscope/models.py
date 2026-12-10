@@ -162,6 +162,12 @@ class EegFrame:
     (including duplicate timestamps from malformed device packets) are permitted in
     captured frames so raw records are not silently dropped; ``assess_eeg_quality()``
     explicitly flags duplicate timestamps as ``"non_increasing_timestamps"``.
+
+    ``samples`` and ``timestamps_monotonic_s`` are defensively copied and marked
+    read-only (``write=False``) to guard against accidental in-process mutation, and
+    ``metadata`` is defensively copied. Note that read-only NumPy flags are a safety
+    guardrail rather than a security or archival guarantee (callers could still toggle
+    ``setflags(write=True)``); archival immutability relies on checksummed session files.
     """
 
     samples: npt.NDArray[np.float64]
@@ -213,6 +219,7 @@ class EegFrame:
         object.__setattr__(self, "timestamps_monotonic_s", timestamps)
         object.__setattr__(self, "channel_names", cleaned_names)
         object.__setattr__(self, "channel_roles", roles)
+        object.__setattr__(self, "metadata", dict(self.metadata))
         object.__setattr__(self, "units", self.units.strip())
 
     @property

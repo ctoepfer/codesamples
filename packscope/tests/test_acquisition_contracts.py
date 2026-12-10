@@ -241,7 +241,9 @@ def test_f02_thinkgear_serial_exposes_raw_wave_packets_across_split_reads(monkey
     monkeypatch.setitem(sys.modules, "serial", serial_mod)
 
     source = ThinkGearSerialSource(ThinkGearSerialConfig(port="/dev/ttyUSB0"))
-    assert source.capabilities.raw_eeg is True
+    # ThinkGear serial exposes host-receipt raw-wave packets, NOT timestamped EegFrame blocks.
+    assert source.capabilities.raw_eeg is False
+    assert source.capabilities.raw_wave_packets is True
     source.start()
     try:
         packets = []
@@ -492,3 +494,118 @@ def test_f04_lsl_capabilities_ignore_non_eeg_f3_f4_and_serialization_roundtrips(
     assert len(loaded) == 1
     assert loaded[0].channel_roles == (ChannelRole.EEG, ChannelRole.AUX)
     assert loaded[0].units == "uV"
+
+    # Invalid serialized channel_roles / units fail with ConfigurationError.
+    bad_role = json.loads(text)
+    bad_role["data"]["channel_roles"] = ["eeg", "bogus_role"]
+    with pytest.raises(ConfigurationError):
+        loads(json.dumps(bad_role))
+
+
+def test_pr1_self_review_brainflow_default_units_multiboard_and_metadata_copy(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Generic BrainFlowConfig defaults to explicit 'unspecified' units rather than assuming microvolts.
+    assert BrainFlowConfig(board_id="CYTON_BOARD").units == "unspecified"
+
+    # Verify non-8-channel board rows (e.g. 16-channel Cyton+Daisy or non-contiguous rows).
+    _install_fake_cyton(monkeypatch, eeg_rows=[1, 2, 3, 4, 9, 10, 11, 12])
+    source = BrainFlowEegSource(
+        BrainFlowConfig(
+            board_id="CYTON_BOARD",
+            channel_labels={4: "F3", 5: "F4"},
+            channel_index_mode="eeg_ordinal",
+        )
+    )
+    source.start()
+    try:
+        frame = source.read_frame(500)
+    finally:
+        source.stop()
+    assert frame is not None
+    assert frame.units == "unspecified"
+    assert frame.channel_names[4:6] == ("F3", "F4")
+
+    # EegFrame defensively copies metadata so caller dict mutations do not leak into the frame.
+    caller_meta = {"session": "s1"}
+    t = np.arange(8, dtype=np.float64) / 256.0
+    isolated = EegFrame(np.ones((1, 8)), t, ("TP9",), 256.0, "test", "d1", metadata=caller_meta)
+    caller_meta["session"] = "mutated"
+    assert isolated.metadata["session"] == "s1"
+
+
+def test_pr1_self_review_arduino_buffer_overflow_recovers_cleanly(monkeypatch: pytest.MonkeyPatch) -> None:
+    chunks = [
+        b"X" * 120,  # exceeds max_buffer_bytes=64 with no newline
+        b"Y" * 40 + b"\n0,42,33,1,2,3,4,5,6,7,8\n",  # terminates overlong line, followed by valid line
+    ]
+
+    class FakePort:
+        def __init__(self, port: str, baud: int, timeout: float = 0.0) -> None:
+            self._chunks = list(chunks)
+
+        @property
+        def in_waiting(self) -> int:
+            return len(self._chunks[0]) if self._chunks else 0
+
+        def read(self, n: int) -> bytes:
+            return self._chunks.pop(0) if self._chunks else b""
+
+        def close(self) -> None:
+            pass
+
+    serial_mod = types.ModuleType("serial")
+    serial_mod.Serial = FakePort  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "serial", serial_mod)
+
+    source = ArduinoBrainSerialSource(ArduinoBrainSerialConfig(port="/dev/ttyACM0", max_buffer_bytes=64))
+    source.start()
+    try:
+        assert source.read_snapshot() is None
+        assert source.lines_rejected == 1
+        # Next poll finishes discarding the overlong line and decodes the clean line immediately after it.
+        recovered = source.read_snapshot()
+        assert recovered is not None
+        assert recovered.attention == 42
+        assert source.lines_decoded == 1
+        assert source.lines_rejected == 1
+    finally:
+        source.stop()
+
+
+def test_audio_diagnostics_envelope_sustain_isolation_and_safety_cap() -> None:
+    import importlib.util
+
+    diag_path = Path(__file__).resolve().parents[1] / "examples" / "diagnostics" / "audio_diagnostics.py"
+    spec = importlib.util.spec_from_file_location("audio_diagnostics", diag_path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    fs = 48_000
+    env = mod.raised_cosine_envelope(fs, fs, ramp_s=0.05)
+    assert env[0] == pytest.approx(0.0, abs=1e-12)
+    assert env[-1] == pytest.approx(0.0, abs=1e-12)
+    # Mid-tone sustain must be flat 1.0 (catching the prior sin(pi*1.0)==0 bug).
+    assert np.allclose(env[int(0.1 * fs) : int(0.9 * fs)], 1.0)
+
+    left = mod.synthesize_stereo_tone("left_only", duration_s=0.5, sample_rate_hz=fs, amplitude=0.06)
+    right = mod.synthesize_stereo_tone("right_only", duration_s=0.5, sample_rate_hz=fs, amplitude=0.06)
+    binaural = mod.synthesize_stereo_tone("binaural", duration_s=1.0, sample_rate_hz=fs, carrier_hz=400.0, beat_hz=7.0)
+    monaural = mod.synthesize_stereo_tone("monaural", duration_s=0.5, sample_rate_hz=fs, amplitude=0.06)
+
+    assert left.shape == (24_000, 2)
+    assert float(np.max(np.abs(left[:, 0]))) == pytest.approx(0.06, abs=1e-3)
+    assert float(np.max(np.abs(left[:, 1]))) == 0.0
+    assert float(np.max(np.abs(right[:, 0]))) == 0.0
+    assert float(np.max(np.abs(right[:, 1]))) == pytest.approx(0.06, abs=1e-3)
+    np.testing.assert_array_equal(monaural[:, 0], monaural[:, 1])
+
+    # Verify binaural spectral peaks sit at 400 Hz (L) and 407 Hz (R).
+    freqs = np.fft.rfftfreq(binaural.shape[0], 1.0 / fs)
+    peak_l = freqs[int(np.argmax(np.abs(np.fft.rfft(binaural[:, 0]))))]
+    peak_r = freqs[int(np.argmax(np.abs(np.fft.rfft(binaural[:, 1]))))]
+    assert peak_l == pytest.approx(400.0, abs=1.0)
+    assert peak_r == pytest.approx(407.0, abs=1.0)
+
+    # Hard hearing-safety cap rejects excessive digital amplitudes.
+    with pytest.raises(ValueError, match="hearing safety"):
+        mod.synthesize_stereo_tone("binaural", amplitude=0.5)

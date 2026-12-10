@@ -11,7 +11,14 @@ from packscope.models import EegFrame
 
 @dataclass(frozen=True, slots=True)
 class DeviceCapabilities:
-    """Explicitly declares what a backend can and cannot produce."""
+    """Explicitly declares what a backend can and cannot produce.
+
+    ``raw_eeg`` is True only for backends implementing ``EegSource`` that emit
+    timestamped multichannel ``EegFrame`` blocks with a known sample rate.
+    ``raw_wave_packets`` is True for single-channel packet transports (such as
+    ThinkGear serial) that expose integer raw-wave packets stamped only with host
+    receipt time rather than a device sample clock.
+    """
 
     source_name: str
     raw_eeg: bool
@@ -19,6 +26,7 @@ class DeviceCapabilities:
     has_signal_quality: bool
     sample_rate_hz: float | None
     notes: tuple[str, ...] = ()
+    raw_wave_packets: bool = False
 
 
 @dataclass(frozen=True, slots=True)
