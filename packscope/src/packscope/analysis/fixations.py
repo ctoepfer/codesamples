@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from packscope.gaze.quality import is_eligible_gaze
 from packscope.models import GazeSample
 
 
@@ -33,18 +34,20 @@ def detect_fixations(
     max_dispersion_norm: float = 0.05,
     min_duration_s: float = 0.10,
     max_sample_gap_s: float = 0.10,
+    require_calibration: bool = True,
 ) -> list[Fixation]:
-    """Extract I-DT fixations without bridging invalid samples or long timing gaps.
+    """Extract I-DT fixations without bridging ineligible samples or long timing gaps.
 
-    Dispersion is (max_x - min_x) + (max_y - min_y). This intentionally modest
-    detector is a transparent default, not a substitute for a tracker-specific
-    validated event classifier. Parameters should be retained in the session record.
+    Uses the canonical ``is_eligible_gaze()`` gate (valid coordinates, no quality flags,
+    and calibration provenance by default). Dispersion is (max_x - min_x) + (max_y - min_y).
+    This intentionally modest detector is a transparent default, not a substitute for a
+    tracker-specific validated event classifier.
     """
     if any(not np.isfinite(v) or v <= 0 for v in (max_dispersion_norm, min_duration_s, max_sample_gap_s)):
         raise ValueError("Fixation thresholds must be positive.")
     _validate_time_order(samples)
     fixations: list[Fixation] = []
-    for run in _valid_contiguous_runs(samples, max_sample_gap_s):
+    for run in _valid_contiguous_runs(samples, max_sample_gap_s, require_calibration=require_calibration):
         index = 0
         while index < len(run):
             end = index
@@ -77,17 +80,23 @@ def _validate_time_order(samples: Sequence[GazeSample]) -> None:
         raise ValueError("Gaze samples must be ordered by non-decreasing timestamp.")
 
 
-def _valid_contiguous_runs(samples: Sequence[GazeSample], max_gap_s: float) -> list[list[GazeSample]]:
+def _valid_contiguous_runs(
+    samples: Sequence[GazeSample],
+    max_gap_s: float,
+    *,
+    require_calibration: bool = True,
+) -> list[list[GazeSample]]:
     runs: list[list[GazeSample]] = []
     current: list[GazeSample] = []
     for sample in samples:
-        if not sample.valid or (
+        eligible = is_eligible_gaze(sample, require_calibration=require_calibration)
+        if not eligible or (
             current and sample.timestamp_monotonic_s - current[-1].timestamp_monotonic_s > max_gap_s
         ):
             if current:
                 runs.append(current)
                 current = []
-            if not sample.valid:
+            if not eligible:
                 continue
         current.append(sample)
     if current:

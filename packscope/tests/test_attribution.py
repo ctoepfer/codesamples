@@ -9,10 +9,10 @@ from packscope.reporting.roi import NormalizedRect, RegionOfInterest
 
 def test_fixation_dwell_is_joined_to_a_matching_metric_window() -> None:
     samples = [
-        GazeSample(0.00, True, 0.25, 0.25, source="test"),
-        GazeSample(0.10, True, 0.26, 0.25, source="test"),
-        GazeSample(0.20, True, 0.25, 0.26, source="test"),
-        GazeSample(0.30, True, 0.25, 0.25, source="test"),
+        GazeSample(0.00, True, 0.25, 0.25, source="test", calibration_id="test-cal"),
+        GazeSample(0.10, True, 0.26, 0.25, source="test", calibration_id="test-cal"),
+        GazeSample(0.20, True, 0.25, 0.26, source="test", calibration_id="test-cal"),
+        GazeSample(0.30, True, 0.25, 0.25, source="test", calibration_id="test-cal"),
     ]
     fixations = detect_fixations(samples, max_dispersion_norm=0.05, min_duration_s=0.1)
     window = MetricWindow(

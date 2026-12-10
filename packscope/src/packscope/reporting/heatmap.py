@@ -4,36 +4,48 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+import os
 from pathlib import Path
+import tempfile
 
 import numpy as np
 
 from packscope.errors import OptionalDependencyError
+from packscope.gaze.quality import is_eligible_gaze
 from packscope.models import GazeSample
 
 
 def render_gaze_heatmap(
-    stimulus_path: Path,
+    stimulus_path: Path | None,
     output_path: Path,
     samples: Sequence[GazeSample],
     *,
     sigma_px: float = 35.0,
     opacity: float = 0.58,
+    canvas_size: tuple[int, int] = (512, 512),
+    require_calibration: bool = True,
 ) -> int:
-    """Overlay calibrated valid gaze density on an image and return plotted sample count.
+    """Overlay calibrated, eligible gaze density on an image (or neutral canvas) atomically.
 
-    This visualizes gaze allocation only. Derived EEG metrics remain in their own
-    time-windowed tables and must not be represented as causal color overlays.
+    Uses the canonical ``is_eligible_gaze()`` gate so uncalibrated or quality-flagged
+    samples are excluded consistently across CLI and library entry points. Derived EEG
+    metrics remain separate and are never represented as causal color overlays.
     """
     if sigma_px <= 0.0 or not 0.0 < opacity <= 1.0:
         raise ValueError("sigma_px must be positive and opacity must be in (0, 1].")
+    if len(canvas_size) != 2 or canvas_size[0] <= 0 or canvas_size[1] <= 0:
+        raise ValueError("canvas_size must be a pair of positive integers (width, height).")
     try:
         from PIL import Image
     except ImportError as error:
         raise OptionalDependencyError("Pillow", "reporting") from error
 
-    with Image.open(stimulus_path) as opened:
-        base = opened.convert("RGBA")
+    if stimulus_path is not None:
+        with Image.open(stimulus_path) as opened:
+            base = opened.convert("RGBA")
+    else:
+        # Neutral charcoal scientific canvas when no stimulus image is supplied.
+        base = Image.new("RGBA", canvas_size, (11, 17, 24, 255))
     width, height = base.size
     density = np.zeros((height, width), dtype=np.float64)
     radius = max(1, int(np.ceil(3.0 * sigma_px)))
@@ -43,9 +55,10 @@ def render_gaze_heatmap(
 
     plotted = 0
     for sample in samples:
-        if not sample.valid:
+        if not is_eligible_gaze(sample, require_calibration=require_calibration):
             continue
-        x = int(round(sample.x_norm * (width - 1)))  # coordinates are present for valid samples
+        assert sample.x_norm is not None and sample.y_norm is not None
+        x = int(round(sample.x_norm * (width - 1)))
         y = int(round(sample.y_norm * (height - 1)))
         x_start, x_end = max(0, x - radius), min(width, x + radius + 1)
         y_start, y_end = max(0, y - radius), min(height, y + radius + 1)
@@ -55,13 +68,23 @@ def render_gaze_heatmap(
         plotted += 1
 
     if plotted == 0:
-        raise ValueError("No valid gaze samples are available for heatmap rendering.")
+        raise ValueError("No eligible calibrated gaze samples are available for heatmap rendering.")
     normalized = density / density.max()
-    # Grayscale density is a neutral measurement overlay, never a mental-state color scale.
+    # Neutral grayscale density overlay (never a rainbow or mental-state color scale).
     shade = (normalized * 255.0).astype(np.uint8)
     alpha = (normalized * 255.0 * opacity).astype(np.uint8)
     rgba = np.dstack((shade, shade, shade, alpha))
     overlay = Image.fromarray(rgba, mode="RGBA")
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    Image.alpha_composite(base, overlay).save(output_path)
+    temporary_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            dir=output_path.parent, suffix=output_path.suffix or ".png", delete=False
+        ) as stream:
+            temporary_path = Path(stream.name)
+        Image.alpha_composite(base, overlay).save(temporary_path, format="PNG")
+        os.replace(temporary_path, output_path)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
     return plotted
