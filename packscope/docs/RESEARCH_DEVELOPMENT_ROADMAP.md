@@ -1,88 +1,118 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # PackScope / Hemiscope — research-informed development roadmap
 
-**Status:** Proposed planning baseline; no implementation or hardware qualification implied.  
-**Source:** Manus AI, *PackScope and Hemiscope: research and development decisions*, supplied by Charles Toepfer, evidence snapshot 2026-12-10 UTC. Repository audit pinned to [ec65b15](https://github.com/ctoepfer/codesamples/commit/ec65b15da7aa3107978cd91f2354806c904f96b8). The report inspected 15 test modules and 83 test functions but executed only two parser tests (both passed), plus limited CLI/shell checks. Missing pytest/SciPy prevented full execution; no hardware or participant testing. Findings below are audit leads, not independently reproduced defects or a current test result.
+**Status:** Approved planning baseline and decision register (updated after independent technical review; no hardware qualification implied).  
+**Sources:** Manus AI, *PackScope and Hemiscope: research and development decisions* (2026-12-10 UTC, pinned to [ec65b15](https://github.com/ctoepfer/codesamples/commit/ec65b15da7aa3107978cd91f2354806c904f96b8)), and the [independent technical plan review](TECHNICAL_PLAN_REVIEW.md) (preserved as a historical record), which executed all 119 offline tests (`pytest`: 119 passed in 5.43s) and reproduced all P0 audit leads plus six additional defects. No physical EEG, eye-tracking, or audio hardware validation has been executed yet.
 
-This document translates the report into original, actionable work items. It does not reproduce proprietary manuals or adopt third-party code. Source references in parentheses refer to report sections and numbered references.
+This document translates the research audit and approved owner decisions into actionable, parallelizable engineering tracks. It does not reproduce proprietary manuals or adopt license-incompatible third-party code.
 
-## Decisions proposed for review
+## Decision register (approved vs. open)
 
-- Measurement reliability precedes interpretation, hardware expansion and feedback.
-- Start with in-process Python and a small shared foundation in the existing repository; retain separate application entry points and release boundaries. Extract only against actual consumers, preserving existing PackScope CLI/imports/tests. Do not move the gaze/FAA-specific offline runner into the foundation.
-- Native local session folders are the first capture/recovery unit; XDF is optional when LSL instruments actually require it. Export separately; do not require BIDS or a database for recording.
-- Maintain raw observations, clock evidence and versioned derivatives separately. Consent gates run before acquisition and export, not merely at serialization.
-- Synthetic clickable UIs can proceed in parallel with foundation work, but hardware-connected or participant-ready status requires the relevant gates below.
-- Independent applications, original audio and neutral condition identifiers; no proprietary Gateway exercises, Focus classifiers, purchase-intent scores or hemisphere-balance composites.
-- No new runtime framework, SDK, hardware purchase or package split is approved here. All dependency/license observations are provisional and need exact-version review.
+### Approved decisions
 
-## P0 — reproduce and triage the existing implementation audit
+- **D01 — Independent apps + small in-process Python core:** PackScope and Hemiscope remain independent desktop applications with separate entry points, identities, optional dependencies, and distribution options, sharing a small in-process Python measurement core extracted incrementally as actual consumers need it. Do not move PackScope's gaze/FAA `pipeline/runner.py` into the shared core.
+- **D02 — Fix confirmed P0 defects before extraction:** Reproduce and resolve `F01–F06` and `P01–P02` (starting with PR 1: `F01`/`F02`/`F04`) with regression tests while preserving existing working behavior and CLI compatibility.
+- **D03 — Three concrete storage/runtime contracts:** Standardize capture/replay around (1) a versioned atomic `manifest.json`, (2) chunked binary recording segments, and (3) append-only `events.jsonl` carrying both experimental events and clock-sync observations. Native local session folders remain the capture unit; XDF is optional for LSL streams and EEG-BIDS is an on-demand exchange export.
+- **D04 — First-class Gaze-Only PackScope MVP:** Decouple PackScope's trial exposure and AOI attribution from EEG windows; deliver a genuinely useful visual/packaging research tool (9+4 held-out calibration, live spatial-uncertainty overlay, side-by-side & shelf-array comparisons, consistent gaze eligibility, sensory phases) without requiring EEG hardware.
+- **D05 — Tier 1 vs. Tier 2 timing separation:** **Tier 1 (software/block timing)** is sufficient for appropriately qualified block-level auditory and gaze-dwell exploratory work. **Tier 2 (hardware-verified physical timing via photodiode / electrical-acoustic loopback)** is required for endpoints depending on precise stimulus onset, phase, or closed-loop feedback latency. Interfaces and exports must label timing tier explicitly and prevent users from misinterpreting Tier 1 recordings as Tier 2-qualified.
+- **D06 — Hemiscope deterministic open-loop & first-class N-of-1 workflow:** Build deterministic stereo synthesis (binaural, physical-beat/monaural, AM, nonbeat, plus independently versioned ambient/music/narration layers), **first-class blinded N-of-1 multi-session crossover protocols**, investigation of Muse IMU motion-assisted artifact rejection, optional offline `specparam`/FOOOF investigation, and independent self-report/EEG views—enabling practical exploratory research while clearly distinguishing exploratory results from validated scientific findings. Closed-loop audio follows reliable open-loop capture, replay, and Tier 2 timing.
+- **D07 — Scientific & licensing exclusions:** Exclude Focus-level classifiers, hemisphere-balance composites, purchase-intent scores, copied Gateway exercises, and GPL/commercial/unlicensed direct dependencies (`PyQt6`, `PyGaze`, `WebGazer`, `DeepGaze`, `NeuroPype`, `OpenSync`).
+- **D08 — UI workstation & accessibility corrections:** Enforce three-mode workflow (**Prepare**, **Run Session**, **Review & Compare**), preserve the dark scientific workstation aesthetic and existing concept assets as visual references, remove physiological good/bad coloring and rainbow colormaps, add accessible `border-control`, `focus-ring`, and `accent-foreground` tokens, externalize theme/typography/icons/i18n, and expose shared functionality cleanly in both UIs.
+- **D09 — Frontend spike (React/TS + `uPlot`/Canvas2D + local Python):** Approve a focused spike using React/TypeScript, `uPlot`, and Canvas2D communicating with the local Python engine over a narrow, transport-independent contract (shared by synthetic and recorded/live providers where practical). Use `pywebview` as the initial desktop-shell candidate, evaluate Tauri 2 longer-term (do not assume migration is cost-free), and retain `PySide6`/`PyQtGraph` as fallback.
+- **D10 — Repository trajectory:** Keep PackScope and planning work in `codesamples` until shared components and Hemiscope implementation justify migrating to a **dedicated Apache-2.0 monorepo** (preserving Git history, attribution, `LICENSE`, and `NOTICE`).
+- **D11–D12 — Hardware & audio spikes:** Approve a `sounddevice`/`soundfile` stereo synthesis/routing/channel-isolation spike and physical Muse MU-02 BLE bring-up + accelerometer/gyroscope artifact-detection investigation.
 
-Before making changes, pin the development environment, run the full suite, confirm each issue against the target branch, and preserve regression fixtures. Use these stable work IDs in future PRs.
+### Open decisions (require spike, hardware test, or future evidence)
 
-| ID | Audit lead (snapshot-specific) | Acceptance test |
+- **Binary segment format (`.npy` vs. raw `.f64`):** Evaluate recovery from abrupt termination, embedded metadata, integrity/checksums, cross-language portability, and long-term readability before locking the Phase 1 recorder format.
+- **Desktop shell migration (`pywebview` vs. Tauri 2):** Evaluate real packaging, OS WebView parity, and migration cost during/after the D09 spike.
+- **Physical Muse MU-02 capabilities:** Confirm native BLE stability vs. BLED112 behavior, raw noise floor, and accelerometer/gyroscope channel availability on physical hardware.
+- **Phase 3 hardware upgrade (Cyton vs. Unicorn; Pupil Neon vs. Tobii):** Defer until Phase 2 operational pilots demonstrate a concrete montage or micro-AOI bottleneck.
+- **Pre-release license & binary inventory:** Pin exact dependency versions and audit native notices (including BrainFlow SimpleBLE and `libsndfile` dynamic linking) before public binary distribution.
+
+## P0 — Confirmed implementation defects (reproduced against `ec65b15`)
+
+All 119 existing offline tests pass (`5.43s`), and every P0 item below was independently reproduced in [TECHNICAL_PLAN_REVIEW.md](TECHNICAL_PLAN_REVIEW.md). Fix these incrementally while preserving existing regression fixtures:
+
+| ID | Confirmed defect (reproduced) | Target PR & acceptance test |
 | --- | --- | --- |
-| F01 | BrainFlow Cyton example passes row indices 0/1 although EEG rows are reportedly 1–8; clarify ordinal versus board-row semantics, physical labels and units. | Fake board fixture with nonzero EEG rows; verify actual channel values, mapping and units; reject unmapped or duplicated channels. |
-| F02 | ThinkGear serial advertises raw capability but public reads omit raw-only packets; Arduino nonblocking input may lose partial lines. | Split packets/lines at arbitrary boundaries, checksum failures and reconnect; either deliver declared raw data or report capability unavailable. |
-| F03 | BrainFlow startup wall-to-monotonic offset loses source evidence; LSL sender timestamps are not Python-monotonic gaze timestamps. | Preserve raw/receipt times and explicit clock IDs; test drift, reset, reconnect, invalid timestamps and refuse unmapped cross-clock joins. |
-| F04 | Muse LSL AUX can be treated as EEG; EegFrame labels may duplicate; frozen arrays remain mutable; duplicate timestamps need explicit policy. | Distinct channel roles and eligibility, unique labels, immutable archived bytes or defensive copies, documented timestamp rejection. Flat AUX does not invalidate unrelated EEG. |
-| F05 | Bare band_power is ungated; baseline utility is not integrated or directly tested; one-second Welch segments limit resolution. | Distinguish low-level numerical primitives from eligible user-facing features; baseline tests for insufficient/degenerate data; persist spectral settings, resolution, units and quality policy. |
-| P01 | Gaze calibration reports training residuals as validation; direct heatmap eligibility differs from other paths. | Separate fit/held-out errors; drift tests; same eligibility across reports, animation, pipeline and CLI. |
-| P02 | ROI assignment first-containing rectangle depends on list order; attribution lacks clock/trial identity; runner hardcodes F3/F4. | Explicit overlap/ambiguity policy, trial IDs and accepted clock mappings; unsupported F3/F4 unavailable for Muse; configurable named-channel feature without silently changing old defaults. |
-| F06 | Consent contracts and serializer do not enforce capture/export permission end-to-end. | Denied scopes prevent adapter start and unauthorized exports; independent valid modalities retained; revocation/withdrawal behavior tested. |
+| **F01** | BrainFlow Cyton example (`examples/openbci_faa.py`, `README.md`) maps row indices `0/1` although Cyton EEG rows are `1–8`, silently dropping `F3`; `capabilities.frontal_asymmetry_possible` falsely returns `True` before `start()`; `EegFrame` omits declared units. | **PR 1:** Fake Cyton board fixture with nonzero EEG rows (`1..8`); verify actual channel values, unambiguous row/ordinal mapping, units, and honest `capabilities`; reject unmapped or duplicated channels. |
+| **F02** | `ThinkGearSerialSource` declares `raw_eeg=True` but `read_snapshots()` omits raw-only packets; `ArduinoBrainSerialSource` (`timeout=0.0`) calls `readline()` without a byte accumulator, losing split lines (`lines_decoded=0, lines_rejected=2`). | **PR 1:** Split serial packets/lines at arbitrary byte boundaries, checksum failures, and reconnects; accumulate partial Arduino lines; align ThinkGear raw capability with exposed API. |
+| **F04** | `muse_mu02_lsl_config()` 5th `Right AUX` channel poisons `assess_eeg_quality()` (`flatline_channel`); `EegFrame` accepts duplicate labels (triggering misleading `"not present"` in `band_power()`) and leaves `samples`/`timestamps` mutable in place; duplicate-timestamp policy must be explicit. | **PR 1:** Explicit `channel_roles` (flat `AUX` does not fail EEG gates), unique non-empty labels, read-only defensive copies (`flags.writeable = False`), explicit units, and documented duplicate-timestamp handling preserving quality-gate rejection. |
+| **P01** | `AffineGazeCalibration.validation` reports training-fit error and collapses to `~1e-15` on 5-point 4-feature pure random noise (0 DOF); `README.md:310-320` snippet crashes with `CalibrationError`; `heatmap.py`, `fixations.py`, and `gaze/quality.py` accept uncalibrated/flagged samples while `runner.py`/`animation.py`/CLI reject them; CLI `generate-heatmap` bypasses `reporting/heatmap.py`. | **PR 2:** Separate training-fit vs. held-out validation (`n_fit > k + 1`); uniform `is_eligible_gaze()` across all modules; CLI calls `reporting/heatmap.py`. |
+| **P02** | ROI overlap depends on list order (`next(...)`); `WindowAttribution` lacks trial/clock identity; `SessionRunner` hardcodes `F3/F4` FAA and binds all gaze dwell to FAA windows. | **PR 2:** Explicit overlap policy (`error`/`ambiguous`/`first_declared`), configurable channel pairs (`AF7/AF8` for Muse), and gaze-only execution independent of EEG windows. |
+| **F03** | BrainFlow single startup wall-to-monotonic offset discards raw wall timestamps/drift; LSL `processing_flags=0` omits `time_correction()` and inserts sender timestamps directly into `timestamps_monotonic_s`, allowing silent zero-overlap joins. | **PR 3:** Preserve raw/receipt timestamps and explicit clock IDs; log clock-sync observations; refuse unmapped cross-clock joins. |
+| **F05** | Bare `band_power()` is ungated; default 1-second Welch segments limit resolution and `nperseg` isn't exposed on `frontal_alpha_asymmetry`/`beta_to_theta_power_ratio`; `baseline.robust_z_score` is unused and untested. | **PR 3:** Distinguish raw numerical primitive vs. gated user-facing feature; expose full PSD/relative/log power and `nperseg`; add direct baseline tests. |
+| **F06** | `io/serialization.py` allows exporting raw `EegFrame` with empty `consent_scopes=()`; device `start()` methods do not check consent; `privacy.py` and `models.py` hardcode PackScope sensory/stimulus/animation fields. | **PR 3 / PR 4:** Enforce consent scopes before capture and export; decouple generic core consent/manifest/reasons from PackScope-specific extensions. |
 
-Primary code paths: devices/brainflow.py, muse.py, lsl.py, thinkgear_serial.py, arduino_serial.py; models.py; analysis/spectral.py, quality.py, baseline.py; gaze/calibration.py; reporting/roi.py, heatmap.py, animation.py; pipeline/runner.py; privacy.py and io/serialization.py under src/packscope. See report §2 refs 6–13, 38–70.
+## Shared foundation: three concrete contracts & timing tiers
 
-## Shared foundation contract
+Instead of seven abstract upfront schemas, the shared core standardizes on **three concrete contracts**:
 
-Define device identity (generation, firmware, SDK/build, route, reference, filters, physical electrodes, channel roles/units); stream identity (ordered channels, nominal rate, original timestamps/counters, host receipt, discontinuities); clock identity (domain/origin, mapping observations, validity interval, method, residuals/uncertainty, resets); event identity (session/block/trial, version, source clock, stable ID, linked records, planned/requested/rendered/physically observed onset separately); feature identity (source window, channel set, quality reasons, accepted duration, newest-sample time, calculation time, age, units, estimator/window/hop/baseline); session identity (pseudonym, consent reference, protocol/version, actual allocation, endpoints, deviations, file inventory); derivative identity (source hashes, revision/dependencies, processing and mapping history, exclusion masks).
+1. **Versioned `manifest.json` (written atomically):** `schema_version`, app/software version, pseudonymous `session_id`/`participant_code`, `consent_ref` (scopes & version), `status` (`recording` → `finalized` | `interrupted`), `timing_tier` (`tier1_software_block` | `tier2_hardware_verified`), device descriptors (model, firmware, route, reference, channel names, channel roles, units, nominal rate), segment inventory with SHA-256 checksums and sample counts, opaque `app_protocol` payload, and separately versioned `derivatives[]`.
+2. **Chunked binary recording segments (`.npy` vs. raw `.f64` — open evaluation):** Binary float64 sample/timestamp blocks replacing bloated JSON float lists for continuous capture. A device disconnect, rate change, or montage change closes the current segment and opens a new one. Before locking the format, explicitly evaluate **`.npy`** versus **raw `.f64` + sidecar metadata** on: (a) abrupt-crash truncation/recovery, (b) self-describing header metadata, (c) checksum/integrity verification, (d) cross-language portability (Python, MATLAB/EEGLAB, Rust/Tauri, R), and (e) long-term archival readability.
+3. **Append-only `events.jsonl`:** One JSON line per event (`event_id`, `event_type`, `phase`: `planned` | `requested` | `rendered` | `observed`, `clock_id`, `timestamp_s`, `host_monotonic_s`, `trial_id`, `payload`), including timestamped `clock_sync` observations (BrainFlow wall/monotonic pairs, LSL `time_correction()` readings) so drift history is preserved without a database.
 
-Freshness is independent of data quality. Device/rate/montage/unit changes start a new segment. No zeros for missing samples or invented clock mapping. Reanalysis creates a new derivative. Preserve typed unavailable results, app-specific payloads/reasons and independent valid modalities.
+### Timing tier policy (Tier 1 vs. Tier 2)
 
-## Dependency-ordered implementation backlog
-
-| ID | Owner | Deliverable / gate | Depends on |
+| Timing Tier | Definition & Evidence | Supported Uses | Explicit Limitations & Guardrails |
 | --- | --- | --- | --- |
-| R01 | Foundation | Reproduce/correct acquisition contract audit F01–F04; preserve existing adapters. | P0 |
-| R02 | Foundation | Clock/event contracts; replay refuses incompatible clock joins. | R01 |
-| R03 | Foundation | Consent-aware local archive and versioned manifests; capture/export scope enforcement. | R02 |
-| R04 | Foundation | Continuous recorder; counters, checksums, incomplete/finalized states; crash, disk-full, disconnect and partial-write tests. | R01–03 |
-| R05 | Both | Physical timing qualification: display photodiode, audio electrical/acoustic loopback as applicable; report bias, jitter, drift/tails and endpoint-specific tolerance. | R02, R04, stimulus drivers |
-| R06 | Foundation | Shared feature eligibility/freshness, deterministic replay and artifact challenges (blink/jaw/motion/contact); no universal clean-EEG claim. | R01–04 |
-| R07 | Foundation | Full spectra, absolute/log and relative power, explicit parameters and usable duration; baseline workflow with direct tests. | R06 |
-| R08 | PackScope | Held-out gaze validation and per-target drift/error; uniform eligibility. | R02–03, P01 |
-| R09 | PackScope | Exposure ledger independent of EEG windows; ROI overlap/boundary and censoring rules. | R08, R02, P02 |
-| R10 | Both | Seeded/randomized or balanced planned allocation and actual presentation ledger, deviations/form versions; PackScope sensory phases. | R02–03 |
-| R11 | PackScope | Participant/trial comparisons, fixed scales, missingness and consistent inclusion; no inferred preference. | R07–10 |
-| R12 | Hemiscope | Original deterministic binaural, physical-beat/AM and nonbeat audio fixtures, routing, hashes/seeds, ramps and layer metadata. | Can prototype alongside R01–03 |
-| R13 | Hemiscope | Safe playback, stop/watchdog, output-route and rendered-event audit, level verification. | R04–05, R12 |
-| R14 | Foundation | Event-rich exports and tested MNE/EEGLAB-compatible conversions; XDF only for LSL need, EEG-BIDS when collaborator requires. | R02–04 |
-| R15 | Study-driven | Qualify one dedicated gaze import or configurable EEG montage if the endpoint warrants it. | Relevant timing/quality gates |
-| R16 | Research | Repeatable individualized alpha estimator only with appropriate montage and held-out clean baselines; unavailable if no reliable peak. | R07, R15 if needed |
-| R17 | Hemiscope | Controlled open-loop pilot with one primary endpoint, neutral labels, matched controls and prespecified analysis. | R10, R12–14 |
-| R18 | Hemiscope | Supervised single-feature feedback only after non-actuating replay, measured end-to-end latency, stable target and bounded neutral fallback. | R05–07, R13, target reliability |
-| R19 | Hemiscope | Sham/yoked learning study; donor provenance, transfer runs, independent outcomes, blinding checks and equal safety gates. | R18 |
-| R20 | Research (deferred) | Offline sensor-level connectivity sensitivity/reliability study only; no global synchronization or feedback target. | R05–07, suitable hardware, named question |
+| **Tier 1 — Software / Block Timing** | Host monotonic timestamps + audio callback / display-flip timestamps + recorded clock-sync observations (`events.jsonl`). | PackScope static-label / shelf-array gaze dwell & comparisons; Hemiscope open-loop block protocols (e.g., 5–10 min baseline/exposure/recovery) and blinded N-of-1 longitudinal comparisons. | Does **not** prove physical acoustic or visual onset latency; OS buffering, display refresh, and Bluetooth can introduce tens to hundreds of ms of bias/jitter. UI badges, manifests, and exports must explicitly display `Tier 1 (Software/Block)` and block/warn against event-locked ERP/ASSR/phase or latency-sensitive closed-loop claims. |
+| **Tier 2 — Hardware-Verified Physical Timing** | Route-specific photodiode (display) or electrical/acoustic loopback (audio) calibration records capturing bias, jitter, drift, and tail percentiles (p95/p99) for the exact hardware/OS path. | Event-locked ERP/ASSR/FFR analyses, phase-targeted stimulation, and latency-bounded closed-loop neurofeedback. | Must be re-qualified after material hardware, OS audio-route, or display-pipeline changes. Never inherited from another machine or from a "wired audio" label alone. |
 
-R01–14 are proposed engineering/optional interoperability work; R15–19 require study approval and specific gates; R20 is deferred. Numbering expresses dependencies, not deadlines. No item is marked implemented.
+## Parallel implementation tracks & dependency-ordered backlog
+
+Work proceeds in four parallel tracks so foundational engineering never blocks usable applications:
+
+- **Track A (Minimal Shared Core):** `R01–R04`, `R06–R07`, `R14`
+- **Track B (PackScope Gaze-First MVP → v1):** `R08–R11` + stimulus presenter & eye-corner webcam features
+- **Track C (Hemiscope Open-Loop & N-of-1 MVP → v1):** `R12–R13` + `sounddevice` spike + Muse IMU & optional `specparam`
+- **Track D (Shared UI Shell — Parallel):** D09 spike (`React/TS + uPlot/Canvas2D + pywebview`) → synthetic clickable workbenches → live Python adapter
+
+| ID | Track / Owner | Deliverable / gate | Depends on |
+| --- | --- | --- | --- |
+| **R01** | Track A (Foundation) | PR 1–3: Resolve confirmed P0 defects (`F01–F06`, `P01–P02`) & decouple `privacy.py`/`models.py`; preserve existing adapters/CLI/tests. | P0 baseline |
+| **R02** | Track A (Foundation) | Clock/event contracts (`events.jsonl` + clock-sync observations) and explicit `Tier 1` vs. `Tier 2` labeling; replay refuses unmapped cross-clock joins. | R01 |
+| **R03** | Track A (Foundation) | Consent-aware versioned `manifest.json`; enforce capture and export scope authorization end-to-end. | R02 |
+| **R04** | Track A (Foundation) | Binary segment format decision (`.npy` vs. raw `.f64`) + crash-recoverable continuous recorder (`recording` → `finalized`/`interrupted`), checksums, and truncation/disk-full/disconnect tests. | R01–R03 |
+| **S01** | Track D (Shared UI) | **D09 Spike:** React/TS + `uPlot` + Canvas2D over transport-independent Python API (`pywebview` candidate; evaluate Tauri 2; `PySide6`/`PyQtGraph` fallback) + accessible dark/light token layer. | Can run alongside R01 |
+| **S02** | Track C (Audio/HW) | **D11–D12 Spikes:** `sounddevice`/`soundfile` stereo routing & channel-isolation spike; physical Muse MU-02 BLE bring-up & accelerometer/gyroscope artifact-detection evaluation. | Can run alongside R01 |
+| **R06** | Track A (Foundation) | Per-channel quality masks, freshness checks, motion-assisted artifact gating (if S02 confirms Muse IMU), deterministic replay, and blink/jaw/motion/contact test fixtures. | R01–R04, S02 |
+| **R07** | Track A (Foundation) | Full Welch PSD, absolute/log/relative power, explicit `nperseg`/resolution/units, baseline workflow with direct tests, plus optional offline `specparam`/FOOOF exploratory module. | R06 |
+| **R08** | Track B (PackScope) | Eye-corner-normalized MediaPipe iris features, 9+4 held-out gaze validation, per-target drift/error, live **spatial-uncertainty error radius**, and uniform gaze eligibility. | R01–R02, P01 |
+| **R09** | Track B (PackScope) | **Gaze-Only First-Class Exposure & AOI Ledger** (independent of EEG windows), ROI overlap/ambiguity policy, censoring rules, and minimal static / side-by-side shelf stimulus presenter. | R08, R02, P02 |
+| **R10** | Track B & C (Both) | Seeded randomized / Williams-square counterbalanced schedules, **Hemiscope blinded N-of-1 multi-session crossover manager**, actual presentation/deviation ledger, and PackScope expected/blind/informed sensory phases. | R02–R03 |
+| **R11** | Track B (PackScope) | Reproducible PackScope comparison reports (fixed heatmap scales, participant/trial denominators, missingness, gaze-only & optional-EEG views; no inferred preference). | R08–R10 (R07 optional) |
+| **R12** | Track C (Hemiscope) | Original deterministic `48 kHz` stereo synthesis (binaural, monaural/physical-beat, AM, nonbeat + independent ambient/music/narration layers) with hashes/seeds, ramps, and layer metadata. | S02 (parallel with R01–R03) |
+| **R13** | Track C (Hemiscope) | Safe open-loop playback (Tier 1 qualified), L/R stereo preflight, Bluetooth warning, non-auditory Stop/fade-out watchdog, underrun & rendered-event audit, and comfortable-level controls. | R02–R04, R12, S02 *(decoupled from Tier 2 R05)* |
+| **R14** | Track A (Foundation) | Tested exchange exports: event-rich CSV/JSON tables and MNE/EEGLAB-compatible EDF+ (evaluate pure-Python Apache-2.0 `edfio`); XDF only for LSL streams, EEG-BIDS on collaborator demand. | R02–R04 |
+| **R05** | Phase 3 (Tier 2 Timing) | **Tier 2 Physical Timing Qualification:** display photodiode and electrical/acoustic audio loopback rigs; report bias, jitter, drift/tails and unlock event-locked/closed-loop endpoints. | R02, R04, R13 / presenter |
+| **R15** | Phase 3 (Study-driven) | Qualify one dedicated gaze import (Pupil Neon / Tobii) or configurable multi-channel EEG montage (Cyton / Unicorn) when Phase 2 pilots show a spatial/montage bottleneck. | Relevant Tier 1/2 & quality gates |
+| **R16** | Phase 3 (Research) | Repeatable individualized alpha estimator (`unavailable` when no reliable peak) on appropriate montage and held-out clean baselines. | R07, R15 if needed |
+| **R17** | Phase 2–3 (Hemiscope) | Operational open-loop & N-of-1 pilots with neutral codes, matched controls, prespecified primary endpoint, and honest null/interval reporting. | R10, R12–R14 |
+| **R18** | Phase 3 (Hemiscope) | Supervised single-feature closed-loop amplitude feedback only after Tier 2 latency measurement, non-actuating replay, stable target, bounded 1-D audio layer, and neutral/paused fault fallback. | R05–R07, R13, target reliability |
+| **R19** | Phase 3 (Hemiscope) | Sham/yoked learning study with donor provenance, transfer runs, independent outcomes, blinding checks, and equal safety gates. | R18 |
+| **R20** | Research (deferred) | Offline sensor-level connectivity sensitivity/reliability study only; no global synchronization score or feedback target. | R05–R07, suitable hardware, named question |
+
+`R01–R04`, `S01–S02`, and `R06–R14` deliver two complete, useful open-loop MVPs (PackScope Gaze-First MVP and Hemiscope Open-Loop & N-of-1 MVP). `R05` and `R15–R19` are Phase 3 advanced-research gates; `R20` remains deferred.
 
 ## PackScope domain requirements and pilot
 
-- Record exact displayed image, crop/display transform, task wording, actual visible exposure, usable gaze, fixation dwell and qualifying-fixation presence independently of EEG. Preserve loss, invalidity and uncertainty. Never-fixated is censored/event absent, not zero latency; loss may make first-event time uncertain.
-- If held-out spatial error approaches AOI separation, merge regions, declare ambiguity, improve tracker or drop endpoint. Fix heatmap scales and time weighting across comparable variants. Report participant/trial denominators rather than treating windows as independent participants.
-- Record expected, blind-experienced and informed-experienced sensory ratings as distinct phases with actual allocation/order. Keep comprehension, choice and liking direct questionnaire/behavior outcomes. Gaze is inspection, not proof of reading or preference; EEG is exploratory and cannot erase otherwise valid gaze/self-report.
-- Pilot proposal: compare two original label variants under a fixed comprehension task, balance order/position, predeclare one claim AOI and qualifying-fixation probability during visible exposure. Dwell/comprehension secondary. Assess usable-data yield, repeatability and boundary sensitivity before larger studies; include multiple products if generalization is intended.
-- Dedicated tracker import is justified by measured spatial need; defer dynamic shelf tracking, predictive saliency substitution, fixation-related EEG deconvolution and additional physiology until a specific question warrants them.
+- **First-class gaze-only MVP:** PackScope must deliver a complete packaging/label comparison workflow (stimulus import, ROI editor with live validated error-radius preview, 9+4 held-out calibration, counterbalanced single-label and side-by-side shelf-array presentation, comprehension/choice & sensory forms, and fixed-scale reports) without requiring an EEG device. EEG is an optional additive layer whose absence or rejection never invalidates gaze or self-reports.
+- Record exact displayed image, crop/display transform, task wording, actual visible exposure, usable gaze, fixation dwell, and qualifying-fixation presence independently of EEG. Preserve loss, invalidity, and uncertainty. Never-fixated is censored/event-absent, not zero latency; loss may make first-event time uncertain.
+- If held-out spatial error approaches AOI separation, surface the ambiguity visually (error-radius circle), merge regions, use macro-AOI shelf comparisons, improve the tracker, or drop the micro-AOI endpoint. Fix heatmap scales (perceptually uniform or monochrome) and time weighting across comparable variants.
+- Record expected, blind-experienced, and informed-experienced sensory ratings as distinct phases with actual allocation/order. Keep comprehension, choice, and liking as direct outcomes. Gaze is inspection, not proof of reading or preference.
+- Dedicated tracker import is justified by measured spatial need; defer dynamic shelf tracking, predictive saliency substitution, fixation-related EEG deconvolution, and additional physiology until a specific question warrants them.
 
 ## Hemiscope domain requirements and pilot
 
-- Original synthesis: carrier center/ear assignment, difference or modulation rate, depth, envelope/duty cycle, ramps, duration, level, sample rate, channel layout, seed/hash and generator version; narration/noise/music as separately controlled layers.
-- Preflight verifies stereo assignment, swaps, mono/crossfeed/leakage, output route, comfort and participant-approved level. Digital dBFS or volume percentage is not ear-level SPL. Start with wired audio as a controllable route, not a latency guarantee. Accessible non-auditory stop/pause always overrides protocol. Stop on discomfort; never increase loudness for poor EEG.
-- Distinguish auditory perception, beat-rate ASSR, carrier FFR, ongoing power, connectivity, behavioral outcomes and subjective reports. Muse MU-02 is TP9/AF7/AF8/TP10 at nominal 256 Hz; no F3/F4 or posterior/central coverage, no high-frequency carrier FFR outside acquisition bandwidth. Use an appropriate central montage and acoustic reference for an ASSR-specific study.
-- First pilot proposal: coded within-person binaural versus matched nonbeat and physical-beat comparator; one prespecified subjective calmness-change contrast if that is the question, EEG exploratory. Match duration, carriers/energy/level/ramps as practical and document residual differences. Hold narration/soundscape constant or omit; record expectation, beat detectability, pleasantness, condition guesses, hearing context, interruptions and usable duration. A 12–16-person feasibility cohort is an illustrative operational pilot, not efficacy power justification. Confirmatory sample needs justified effect and within-person variability.
-- Later controller: configured → signal-check/calibrating → armed → active → degraded/paused/reconnecting → stopped/faulted. Replay without actuation first. One stable named-channel baseline-relative power feature controls one bounded audio layer; causal smoothing, hysteresis, dwell and rate limits versioned. On stale/invalid input or queue/writer failure, block adaptation and fade to neutral or pause. Recovery needs fresh contiguous history/recalibration. Never punish dropout.
-- Adjustment ledger links EEG window, age, quality, raw/smoothed value, baseline, controller state, previous/requested/bounded parameter, ramp, scheduled audio frame, acknowledgement, underruns/suppressed commands, route and available physical evidence. Never equate command intent with acoustic onset. Do not put disk/network/analysis in real-time audio callback.
-- Exclude proprietary narration, exercise sequence, branding and Focus vocabulary; use original preflight, clear preparation, pacing, recovery and optional reflection. No affiliation or clinical/state claims.
+- **First-class blinded N-of-1 workflow:** Support repeated, randomized, partially blinded single-researcher crossover series across days/sessions (concealed neutral condition codes, automated allocation, deviation logging, post-series unblinding, and longitudinal EEG + self-report comparison) alongside multi-participant protocols.
+- Original synthesis: deterministic `48 kHz` stereo DSP specifying carrier center/ear assignment, difference or modulation rate, depth, envelope/duty cycle, ramps, duration, level, sample rate, channel layout, seed/hash, and generator version; ambient noise, music, and original narration as separately controlled versioned layers.
+- Preflight verifies stereo L/R assignment, swaps, mono/crossfeed, Bluetooth warning, output route, comfort, and participant-approved level (`dBFS` ≠ ear-level SPL). Accessible non-auditory stop/pause always overrides protocol. Stop on discomfort; never increase loudness for poor EEG.
+- Distinguish auditory perception, beat-rate ASSR, carrier FFR, ongoing power, aperiodic `1/f` background (optional offline `specparam`/FOOOF investigation), connectivity, behavioral outcomes, and subjective reports. Muse MU-02 is `TP9/AF7/AF8/TP10` at nominal 256 Hz; investigate its accelerometer/gyroscope for motion-assisted artifact rejection while recognizing its montage ceiling (no `F3/F4`, central `Cz/FCz`, or posterior `O1/O2` coverage; no carrier FFR above 128 Hz Nyquist).
+- Provide practical exploratory tools while labeling exploratory outputs clearly as exploratory rather than validated scientific claims.
+- Later Phase 3 closed-loop controller (after Tier 2 timing and non-actuating replay): `configured → signal-check/calibrating → armed → active → degraded/paused/reconnecting → stopped/faulted`. One stable named-channel baseline-relative power feature controls one bounded audio layer with neutral/paused fallback on stale/invalid EEG or queue/writer fault, full adjustment ledger, and no disk/network/analysis I/O inside the real-time audio callback.
+- Exclude proprietary narration, exercise sequence, branding, and Focus vocabulary; use original preflight, clear preparation, pacing, recovery, and optional reflection. No affiliation or clinical/state claims.
 
 ## Storage, privacy and exchange
 
@@ -97,24 +127,27 @@ XDF retains LSL streams/clock offsets but is not a transaction engine. EDF+/Brai
 | Direction | Proposal |
 | --- | --- |
 | BrainFlow / LSL | Retain optional acquisition/interoperability; audit actual pinned binary dependencies and SimpleBLE restrictions; do not force all streams through LSL. |
+| `sounddevice` / `soundfile` | **Approved spike (Hemiscope audio):** MIT/BSD-3-Clause cross-platform playback and deterministic WAV/PCM handling (`libsndfile` dynamically linked). |
+| `edfio` | **Evaluate (Export):** Pure-Python Apache-2.0 EDF/EDF+ writer for clean MNE/EEGLAB interoperability without BrainVision license restrictions. |
+| `specparam` (FOOOF) | **Optional offline investigation (Hemiscope):** Apache-2.0 aperiodic (`1/f`) vs. periodic spectral decomposition. |
+| React/TS + `uPlot` + Canvas2D (`pywebview` → Tauri 2) | **Approved frontend spike (D09):** MIT/Apache-2.0 stack over transport-independent local Python engine; evaluate Tauri 2 migration cost; keep `PySide6` (LGPL-3.0) + `PyQtGraph` (MIT) as fallback; **reject `PyQt6`** (GPL-3.0). |
 | PsychoPy / OpenSesame | Learn from prepare/run, randomization and timing practice; use separately if needed; GPL review before integration. |
 | MNE / EEGLAB | Export to; optional offline processing; verify pinned licenses (report notes EEGLAB documentation inconsistency). |
 | OpenViBE / BCI2000 | External comparison workbenches only; AGPL/GPL/commercial rights review if later adopted. |
-| OpenSync / NeuroPype | Defer dependency/embedding; maintenance and runtime/license burden. |
+| OpenSync / NeuroPype | Reject as dependencies; maintenance and commercial runtime/license burden. |
 | Pupil Core/Neon, Tobii | Benchmark/import only with actual equipment and task; verify exact LGPL/MIT/SDK terms and local data path. |
-| WebGazer / DeepGaze | Defer; GPL and unclear code/weight rights respectively per report; predicted saliency never replaces measured gaze. |
-| Muse MU-02 | Validate actual existing BLE path first; BLED112 deprecation is a report lead to verify. New models only for available hardware/study. |
+| WebGazer / DeepGaze | Reject/defer; GPL and unclear code/weight rights respectively per report; predicted saliency never replaces measured gaze. |
+| Muse MU-02 | Validate actual existing BLE path and IMU (accelerometer/gyroscope) availability first; BLED112 deprecation is a report lead to verify. New models only for available hardware/study. |
 | OpenBCI Cyton | Candidate when configurable F3/F4 plus posterior/artifact sites are required; Ganglion/Unicorn/EMOTIV only for concrete montage/access requirements. |
 
-PackScope Apache-2.0/NOTICE obligations survive extraction; parent repository-wide rights were not established by audit. Pin actual releases and inventory native libraries, notices, SDK terms, assets and licenses before distribution. These are report-derived proposals, not legal clearance.
+PackScope Apache-2.0/NOTICE obligations survive extraction and eventual migration to a dedicated Apache-2.0 monorepo; parent `codesamples` repository-wide rights are not established. Pin actual releases and inventory native libraries, notices, SDK terms, assets, and licenses before distribution. These are engineering proposals, not legal clearance.
 
 ## Phase gates and stopping decisions
 
-0. **Engineering baseline:** full regression suite, resolved audit leads and shared replay contracts without cross-app domain imports.
-1. **Recording/timing:** loss accounting, recovery and scope tests pass; route-specific physical timing meets endpoint tolerance before event-locked inference.
-2. **Narrow open-loop apps:** independent analyst reconstructs stimulus, allocation/delivery, exposure, calibration, exclusions and outcomes. Unqualified routes disable timing-sensitive features.
-3. **Pilot:** usable data, repeatability, missingness and feasibility justify a confirmatory question; report intervals/null results, not efficacy marketing.
-4. **Feedback:** non-actuating replay, bounded/fault-safe supervised loop, latency/feature age measured; subsequent sham/yoked study separates physiological regulation and independent benefit.
+0. **Engineering baseline & spikes:** confirmed P0 defects (`F01–F06`, `P01–P02`) resolved with regression tests; UI (`D09`), audio (`D11`), and binary format (`.npy` vs. `.f64`) spikes completed.
+1. **Dual open-loop MVPs (Tier 1 timing):** PackScope Gaze-First MVP and Hemiscope Open-Loop & N-of-1 MVP both run end-to-end on the 3-contract crash-recoverable archive with scope-enforced consent, explicit `Tier 1` labeling, and accessible 3-mode UIs.
+2. **Hardware qualification, interop & operational pilots:** physical Muse MU-02 (BLE + IMU) and webcam bench qualification completed; tested `edfio`/MNE exports; operational A/B packaging and open-loop/N-of-1 auditory pilots report repeatability, missingness, and honest intervals/null results.
+3. **Tier 2 timing & gated closed-loop feedback:** route-specific photodiode/audio-loopback physical timing meets endpoint tolerance before event-locked inference or closed-loop actuation; non-actuating replay and bounded fault-safe supervised loop pass before any sham/yoked study.
 
 Stop or redesign when spatial resolution cannot separate AOIs, peaks are unreliable, artifacts obtain rewards, or an adequately controlled study excludes the prespecified meaningful benefit. Connectivity remains deferred unless reference, power, artifact, duration and surrogate/reliability checks survive. No post-hoc endpoint shopping or moving thresholds to hide failures.
 

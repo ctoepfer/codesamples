@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Hemiscope: Project Direction and Shared Architecture
 
-> **Status:** Proposed project direction; research and architecture planning only.
+> **Status:** Approved project direction and planning baseline (implementation not yet started). Informed by the [independent technical plan review](TECHNICAL_PLAN_REVIEW.md) and reconciled with the [research development roadmap](RESEARCH_DEVELOPMENT_ROADMAP.md).
 >
-> **Relationship:** Hemiscope is a companion application to PackScope. The projects should share appropriate infrastructure, but retain separate research workflows, user experiences, and product identities.
+> **Relationship:** Hemiscope is a companion application to PackScope. The projects share appropriate local measurement infrastructure, but retain separate research workflows, user experiences, entry points, and product identities.
 
 ## 1. Purpose
 
@@ -64,21 +64,17 @@ Application-specific layers remain separate:
 | Session provenance and consent primitives | Gaze/EEG temporal attribution | Audio/EEG temporal attribution |
 | LSL and timestamp utilities | Packaging and sensory research reports | Auditory-condition and session reports |
 
-### Extraction strategy
+### Extraction strategy and repository trajectory
 
 Do not create a large shared framework or force an early repository split before the second application has a concrete implementation.
 
-A sensible progression is:
+Approved progression:
 
-1. Identify the PackScope modules that are demonstrably domain-neutral.
-2. Define stable contracts and add tests around those boundaries.
-3. Keep PackScope working while Hemiscope prototypes consume the same contracts.
-4. Extract a separately versioned shared package only when reuse, release, and dependency management justify it.
-5. Keep application-specific concepts out of the shared layer.
-
-The shared layer should not depend on either application's UI or research vocabulary. Neither application should import the other's private implementation as its long-term integration strategy.
-
-The eventual packaging and repository arrangement is deliberately undecided. A monorepo, a shared package with two application repositories, or another arrangement can be evaluated after the first Hemiscope prototype establishes the actual reuse boundary.
+1. Fix confirmed PackScope acquisition, contract, and privacy defects in `codesamples` while keeping existing PackScope CLI, imports, and tests working.
+2. Standardize on three concrete shared storage/runtime contracts: a versioned `manifest.json`, chunked binary recording segments (`.npy` vs. raw `.f64` evaluation open), and append-only `events.jsonl` (experimental events plus clock observations).
+3. Extract a small, domain-neutral in-process Python core only as Hemiscope actually consumes it; keep PackScope's visual/gaze/ROI/sensory modules and `pipeline/runner.py` in PackScope.
+4. Migrate PackScope, Hemiscope, and their shared core to a **dedicated Apache-2.0 monorepo** once the first shared components and Hemiscope implementation justify it—preserving Git history, attribution, `LICENSE`, and `NOTICE` obligations.
+5. Keep PackScope and Hemiscope as independent applications with separate entry points, identities, optional dependencies, and distribution options. Neither application should import the other's private implementation.
 
 ## 4. Hemiscope's proposed experiment model
 
@@ -103,6 +99,12 @@ A protocol should distinguish at least:
 - Recovery or washout, when relevant.
 
 The protocol must record what actually happened. A planned duration or condition is not proof that the participant completed it.
+
+### First-class N-of-1 longitudinal experimentation
+
+**Blinded N-of-1, multi-session crossover experimentation is a core, first-class Hemiscope workflow**—not merely a reduced version of a multi-participant laboratory study.
+
+Many independent researchers and curious practitioners cannot immediately recruit a multi-dozen participant cohort. Hemiscope should let a single researcher schedule repeated, randomized, partially blinded sessions across days or weeks—comparing neutral-coded auditory conditions (for example `C-01`, `C-02`, `C-03`) against their own baseline-relative EEG features and separately recorded subjective experiences, keeping condition labels concealed during sessions and unblinding only after the planned series finishes. This gives Hemiscope a distinctive practical identity beyond a generic binaural-beat player or raw EEG viewer, while preserving within-person controls, deviation logs, and honest repeatability statistics.
 
 ## 5. Audio research directions
 
@@ -204,76 +206,46 @@ At minimum:
 
 Any study involving people should receive the level of ethics review appropriate to its setting and jurisdiction. The application should not imply that a consent record alone establishes that a study is ethically or scientifically valid.
 
-## 11. Suggested development sequence
+## 11. Approved development sequence (reconciled with roadmap)
 
-### Stage A — Research and requirements
+This sequence is reconciled with [RESEARCH_DEVELOPMENT_ROADMAP.md](RESEARCH_DEVELOPMENT_ROADMAP.md) so open-loop experimentation is not blocked behind premature Tier 2 hardware timing or closed-loop infrastructure:
 
-- Review Hemi-Sync history and public technical descriptions.
-- Review peer-reviewed research on binaural beats, auditory entrainment, rhythmic stimulation, relaxation, and EEG measurement.
-- Review open-source EEG signal-processing projects for implementation ideas, while checking licenses and provenance.
-- Create a claims/evidence matrix separating established facts, mixed findings, and speculative claims.
-- Define a minimal, safe, repeatable experiment.
-
-### Stage B — Shared-core assessment
-
-- Map PackScope's current EEG acquisition, models, quality gates, spectral analysis, session, consent, and LSL modules.
-- Identify which are reusable without importing packaging or gaze concepts.
-- Add or refine contract tests where necessary.
-- Avoid broad refactoring until the Hemiscope prototype demonstrates actual needs.
-
-### Stage C — Audio experiment prototype
-
-- Load or generate a small set of versioned test stimuli.
-- Record output-device and playback metadata.
-- Emit timestamped audio lifecycle and condition markers.
-- Capture Muse MU-02 EEG through the existing supported acquisition path.
-- Save an immutable session manifest and raw recording.
-- Produce an offline timeline visualization with quality and synchronization warnings.
-
-### Stage D — Controlled pilot
-
-- Compare a small number of predeclared audio conditions with appropriate control conditions.
-- Validate playback timing and recording quality before interpreting signal features.
-- Collect subjective reports separately.
-- Review repeatability, missingness, and limitations before expanding the feature set.
-
-### Stage E — Independent application
-
-- Build Hemiscope's own experiment setup, session control, audio timeline, and reporting UI.
-- Share only the proven, domain-neutral core.
-- Decide on repository and package boundaries based on the working prototype.
+- **Phase 0 — Baseline fixes & technical spikes:** Resolve confirmed PackScope acquisition/frame defects (`F01–F06`, `P01–P02`); run focused spikes for `sounddevice`/`soundfile` stereo routing and isolation, physical Muse MU-02 BLE bring-up (including accelerometer/gyroscope availability for motion-assisted artifact rejection), and the shared React/TypeScript + `uPlot`/`Canvas2D` + `pywebview` UI architecture.
+- **Phase 1 — Open-loop Hemiscope MVP (Tier 1 timing):** Build deterministic `48 kHz` stereo synthesis (binaural, monaural/physical-beat, AM/isochronic, nonbeat controls, plus independently versioned ambient/music/narration layers), mandatory L/R stereo preflight, safe playback with stop/fade-out and underrun audit, staged Baseline → Exposure → Recovery protocols, **first-class blinded N-of-1 crossover schedules**, crash-recoverable binary/JSONL recording, and offline synchronized timeline/spectral review (with exploratory tools clearly distinguished from validated findings).
+- **Phase 2 — Hardware qualification, offline spectral extensions & operational pilots:** Qualify Muse MU-02 and audio routes on real hardware; evaluate motion-assisted artifact rejection and optional offline `specparam`/FOOOF aperiodic (`1/f`) vs. periodic decomposition; add MNE/EDF+ export; run small open-loop and N-of-1 operational pilots.
+- **Phase 3 — Tier 2 physical timing & gated closed-loop audio:** Measure physical end-to-end latency via electrical/acoustic loopback; qualify multi-channel hardware (e.g., OpenBCI Cyton or Unicorn Hybrid Black) where central/posterior endpoints require it; build non-actuating closed-loop replay first, followed by supervised single-feature bounded amplitude feedback with neutral/paused fallback on stale/noisy EEG or writer fault, and optional sham/yoked evaluation.
 
 ## 12. Open decisions
 
-The following remain deliberately unresolved:
+The following implementation details remain deliberately open pending spikes or Phase 2 evidence:
 
-- Whether the shared EEG layer should become a standalone package or remain shared source within a repository arrangement.
-- Whether Hemiscope initially targets only the Muse MU-02 or supports another multi-channel board from the start.
-- Which audio playback library and output-device abstraction to use.
-- Whether stimulus generation belongs in the first prototype or whether it should initially use fixed, versioned audio assets.
-- Which synchronization accuracy can realistically be measured and guaranteed on each supported platform.
-- Which baseline and control conditions are appropriate for the first pilot.
-- Whether live feedback is needed at all; offline analysis should be the default until a validated use case requires real-time processing.
+- Chunked binary segment format: `.npy` versus raw `.f64` (evaluate recovery, metadata, integrity, portability, and long-term readability).
+- Desktop shell trajectory: `pywebview` initial prototype versus Tauri 2 longer-term deployment (migration cost to be evaluated, not assumed free; `PySide6`/`PyQtGraph` retained as fallback).
+- Exact Muse MU-02 native BLE stability and accelerometer/gyroscope channel availability under the pinned BrainFlow wheel on target OSes.
+- Exact `sounddevice`/PortAudio routing and channel-isolation behavior across Linux PipeWire/ALSA, macOS, and Windows.
+- Whether/when to add a second multi-channel EEG board (OpenBCI Cyton vs. Unicorn Hybrid Black) based on Phase 2 study bottlenecks.
+- Exact Tier 2 physical latency budget and single-feature target for Phase 3 closed-loop feedback.
 
 ## 13. Initial success criteria
 
-The first useful Hemiscope prototype should be able to:
+The first useful Hemiscope release (open-loop MVP) should be able to:
 
 - Run a documented session without requiring PackScope to be installed as an application.
-- Present a versioned audio stimulus and record the actual session event timeline.
-- Capture EEG with explicit channel and device provenance.
-- Preserve raw data and an immutable, reproducible session manifest.
-- Identify poor-quality or missing data without silently repairing it.
-- Align audio events and EEG windows with measured or clearly qualified timing uncertainty.
-- Produce descriptive, baseline-relative analysis without assigning unsupported mental-state labels.
-- Export enough metadata for another researcher to understand and reproduce the analysis.
+- Deterministically synthesize or load versioned binaural, monaural/physical-beat, AM, and nonbeat stimuli (with optional independent ambient/music/narration layers) and record the actual playback event timeline.
+- Verify stereo L/R routing and participant-approved listening level before capture, with an always-accessible non-auditory stop control.
+- Support both single-session protocols and **blinded N-of-1 multi-session crossover series** under neutral condition codes.
+- Capture Muse MU-02 (or BrainFlow/LSL) EEG with explicit channel roles, units, device provenance, and optional motion telemetry when available.
+- Preserve raw data in a crash-recoverable local session archive with an immutable manifest and explicit **Tier 1** timing qualification badge.
+- Identify poor-quality, stale, or missing data without silently repairing it.
+- Produce descriptive, baseline-relative spectral analysis (plus clearly labeled exploratory tools) without assigning unsupported mental-state labels.
+- Export enough metadata (and MNE/EDF+-compatible records in Phase 2) for another researcher to understand and reproduce the analysis.
 
-**Guiding principle:** share the measurement infrastructure; keep the experiments, interfaces, and interpretations purpose-built.
+**Guiding principle:** share the measurement infrastructure; keep the experiments, interfaces, and interpretations purpose-built—enabling practical, original experimentation without sacrificing honesty about what the data do and do not support.
 
 ## 14. User interface direction
 
-See [PackScope and Hemiscope — UI Design Direction](RESEARCH_WORKBENCH_UI_DESIGN.md) for the shared dark-theme design system, separate research workspaces, interaction rules, scientific presentation guardrails, and prototype acceptance criteria.
+See [PackScope and Hemiscope — UI Design Direction](RESEARCH_WORKBENCH_UI_DESIGN.md) for the shared dark-theme design system, three-mode workflow (`Prepare`, `Run Session`, `Review & Compare`), approved React/TypeScript + `uPlot`/`Canvas2D` + `pywebview` spike direction, scientific presentation guardrails, and prototype acceptance criteria.
 
-## 15. Research-informed priorities (planning refinement)
+## 15. Research-informed priorities & review alignment
 
-The [research development roadmap](RESEARCH_DEVELOPMENT_ROADMAP.md) refines the earlier stages: prioritize acquisition audit, clock/event contracts, consent-aware recoverable capture and timing qualification; develop original deterministic audio in parallel using synthetic fixtures. Prefer a small in-process foundation within the current repository initially, retaining independent app entry points; final packaging remains open. Begin with binaural, physical-beat/AM and nonbeat comparisons under neutral codes, explicit stereo routing and matched conditions. Beat-rate ASSR, carrier FFR, ongoing power, sensor connectivity and self-report are distinct endpoints; a four-channel Muse cannot establish hemisphere synchronization or posterior alpha. Initial analysis is offline and open-loop. Later supervised feedback requires a stable single named-channel feature, measured latency/freshness, one bounded audio parameter, non-actuating replay, an adjustment ledger and neutral/paused fallback on quality or writer failures. Connectivity feedback and named-state classifiers remain deferred/excluded. See the roadmap for pilot and stopping gates, interoperability and licensing decisions.
+See [RESEARCH_DEVELOPMENT_ROADMAP.md](RESEARCH_DEVELOPMENT_ROADMAP.md) for the current approved decision register, parallel development tracks, Tier 1 vs. Tier 2 timing rules, technology adoption table, and gated research backlog, and [TECHNICAL_PLAN_REVIEW.md](TECHNICAL_PLAN_REVIEW.md) for the historical independent audit that informed these updates. Beat-rate ASSR, carrier FFR, ongoing power, aperiodic `1/f` background, sensor connectivity, and self-report remain distinct endpoints; a four-channel Muse MU-02 cannot establish hemisphere synchronization, high-frequency carrier FFR, or reliable occipital alpha. Closed-loop audio remains a significant long-term objective following reliable open-loop capture, replay, and Tier 2 timing qualification; connectivity-driven feedback and named-state classifiers remain deferred/excluded.
