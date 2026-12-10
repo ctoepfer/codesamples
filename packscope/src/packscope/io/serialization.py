@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from packscope.errors import ConfigurationError
-from packscope.models import ArtifactPath, EegFrame, GazeSample, MetricResult, MetricStatus
+from packscope.models import ArtifactPath, ChannelRole, EegFrame, GazeSample, MetricResult, MetricStatus
 from packscope.privacy import ConsentScope, SessionConsent, SessionManifest, atomic_write_json
 
 
@@ -54,6 +54,7 @@ def to_dict(value: Serializable, metadata: ExportMetadata) -> dict[str, Any]:
     if isinstance(value, EegFrame):
         payload["samples"] = value.samples.tolist()
         payload["timestamps_monotonic_s"] = value.timestamps_monotonic_s.tolist()
+        payload["channel_roles"] = [role.value for role in (value.channel_roles or ())]
     elif isinstance(value, MetricResult):
         payload["status"] = value.status.value
         if isinstance(value.value, ArtifactPath):
@@ -115,6 +116,8 @@ def from_dict(envelope: dict[str, Any]) -> Serializable:
         if kind == "EegFrame":
             payload["channel_names"] = tuple(payload["channel_names"])
             payload["quality_flags"] = tuple(payload.get("quality_flags", ()))
+            if "channel_roles" in payload and payload["channel_roles"] is not None:
+                payload["channel_roles"] = tuple(ChannelRole(r) for r in payload["channel_roles"])
             value = EegFrame(**payload)
         elif kind == "GazeSample":
             if type(payload["valid"]) is not bool:

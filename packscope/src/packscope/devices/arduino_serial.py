@@ -17,17 +17,31 @@ class ArduinoBrainSerialConfig:
     port: str
     baud_rate: int = 9_600
     device_id: str = "mindflex-arduino"
+    read_size: int = 4_096
+    max_buffer_bytes: int = 8_192
 
 
 class ArduinoBrainSerialSource:
     """Read MindFlex values from a transparent Arduino CSV bridge over USB serial."""
 
     def __init__(self, config: ArduinoBrainSerialConfig) -> None:
-        if config.baud_rate <= 0:
-            raise ConfigurationError("baud_rate must be positive.")
+        if config.baud_rate <= 0 or config.read_size <= 0 or config.max_buffer_bytes <= 0:
+            raise ConfigurationError("baud_rate, read_size, and max_buffer_bytes must be positive.")
         self._config = config
         self._serial: object | None = None
         self._decoder = ArduinoBrainCsvDecoder(device_id=config.device_id)
+        self._buffer = bytearray()
+        self._discarding_overlong_line = False
+
+    @property
+    def lines_decoded(self) -> int:
+        """Total valid Arduino Brain CSV lines decoded by this source."""
+        return self._decoder.lines_decoded
+
+    @property
+    def lines_rejected(self) -> int:
+        """Total complete malformed lines rejected by this source."""
+        return self._decoder.lines_rejected
 
     @property
     def capabilities(self) -> DeviceCapabilities:
@@ -52,23 +66,66 @@ class ArduinoBrainSerialSource:
         except ImportError as error:
             raise OptionalDependencyError("pyserial", "serial") from error
         self._serial = serial.Serial(self._config.port, self._config.baud_rate, timeout=0.0)
+        self._buffer.clear()
+        self._discarding_overlong_line = False
 
     def stop(self) -> None:
-        """Close the USB serial port."""
+        """Close the USB serial port and clear any partial-line buffer."""
         if self._serial is not None:
-            self._serial.close()  # type: ignore[union-attr]
-            self._serial = None
+            try:
+                self._serial.close()  # type: ignore[union-attr]
+            finally:
+                self._serial = None
+                self._buffer.clear()
+                self._discarding_overlong_line = False
+
+    def _fill_buffer(self) -> None:
+        assert self._serial is not None
+        if hasattr(self._serial, "read"):
+            waiting = getattr(self._serial, "in_waiting", None)
+            if isinstance(waiting, int):
+                chunk = self._serial.read(min(waiting, self._config.read_size)) if waiting > 0 else b""
+            else:
+                chunk = self._serial.read(self._config.read_size)
+        else:
+            chunk = self._serial.readline()  # type: ignore[union-attr]
+        if chunk:
+            self._buffer.extend(chunk)
 
     def read_snapshot(self) -> BandPowerSnapshot | None:
-        """Decode one available line; malformed lines are rejected without poisoning the stream."""
+        """Decode one complete newline-terminated line, preserving partial chunks across polls."""
         if self._serial is None:
             raise ConfigurationError("Call start() before reading from Arduino serial.")
-        line = self._serial.readline()  # type: ignore[union-attr]
-        if not line:
-            return None
-        try:
-            return self._decoder.decode_line(line)
-        except (UnicodeDecodeError, DeviceProtocolError):
-            # Serial reconnect banners and interrupted writes are expected in hobby
-            # hardware. The decoder count records the failure for session reporting.
-            return None
+        self._fill_buffer()
+        while True:
+            newline_at = self._buffer.find(b"\n")
+            if self._discarding_overlong_line:
+                if newline_at < 0:
+                    self._buffer.clear()
+                    return None
+                del self._buffer[: newline_at + 1]
+                self._discarding_overlong_line = False
+                continue
+            if newline_at < 0:
+                if len(self._buffer) > self._config.max_buffer_bytes:
+                    self._buffer.clear()
+                    self._discarding_overlong_line = True
+                    self._decoder.lines_rejected += 1
+                return None
+            raw_line = bytes(self._buffer[: newline_at + 1])
+            del self._buffer[: newline_at + 1]
+            if len(raw_line) > self._config.max_buffer_bytes:
+                self._decoder.lines_rejected += 1
+                return None
+            if not raw_line.strip():
+                continue
+            try:
+                return self._decoder.decode_line(raw_line)
+            except UnicodeDecodeError:
+                self._decoder.lines_rejected += 1
+                return None
+            except DeviceProtocolError:
+                # Serial reconnect banners and interrupted writes are expected in hobby
+                # hardware. The decoder count records the failure while keeping valid
+                # lines queued behind it intact.
+                return None

@@ -22,7 +22,7 @@ from packscope.devices.base import DeviceCapabilities
 from packscope.devices.brainflow import BrainFlowConfig, BrainFlowEegSource
 from packscope.devices.lsl import LslEegConfig
 from packscope.errors import ConfigurationError, OptionalDependencyError
-from packscope.models import EegFrame
+from packscope.models import ChannelRole, EegFrame
 
 MUSE_MU02_CHANNELS: tuple[str, ...] = ("TP9", "AF7", "AF8", "TP10")
 MUSE_MU02_SAMPLING_RATE_HZ = 256.0
@@ -126,6 +126,8 @@ class MuseMu02Source:
                 timeout_s=self._config.timeout_s,
                 channel_labels=dict(zip(eeg_rows, MUSE_MU02_CHANNELS, strict=True)),
                 device_id=self._config.device_id,
+                channel_index_mode="board_row",
+                units="uV",
             )
         )
         inner.start()
@@ -180,4 +182,10 @@ def muse_mu02_lsl_config(
         stream_type="EEG",
         source_id=source_id,
         timeout_s=timeout_s,
+        channel_roles=(
+            (ChannelRole.EEG, ChannelRole.EEG, ChannelRole.EEG, ChannelRole.EEG, ChannelRole.AUX)
+            if include_aux
+            else (ChannelRole.EEG,) * len(MUSE_MU02_CHANNELS)
+        ),
+        units="uV",
     )

@@ -9,7 +9,7 @@ import numpy as np
 
 from packscope.devices.base import DeviceCapabilities
 from packscope.errors import ConfigurationError, OptionalDependencyError
-from packscope.models import EegFrame
+from packscope.models import ChannelRole, EegFrame
 
 
 @dataclass(frozen=True, slots=True)
@@ -22,6 +22,24 @@ class LslEegConfig:
     stream_type: str = "EEG"
     source_id: str = "lsl-eeg"
     timeout_s: float = 3.0
+    channel_roles: tuple[ChannelRole, ...] | None = None
+    units: str = "unspecified"
+
+    def __post_init__(self) -> None:
+        if not self.channel_names or any(not isinstance(n, str) or not n.strip() for n in self.channel_names):
+            raise ConfigurationError("LslEegConfig channel_names must be non-empty strings.")
+        if len({n.strip().upper() for n in self.channel_names}) != len(self.channel_names):
+            raise ConfigurationError("LslEegConfig channel_names must be unique (case-insensitive).")
+        if self.channel_roles is None:
+            roles = tuple(ChannelRole.EEG for _ in self.channel_names)
+        else:
+            if len(self.channel_roles) != len(self.channel_names):
+                raise ConfigurationError("LslEegConfig channel_roles must match channel_names in length.")
+            roles = tuple(ChannelRole(r) for r in self.channel_roles)
+        if not isinstance(self.units, str) or not self.units.strip():
+            raise ConfigurationError("LslEegConfig units must be a non-empty string.")
+        object.__setattr__(self, "channel_roles", roles)
+        object.__setattr__(self, "units", self.units.strip())
 
 
 class LslEegSource:
@@ -33,11 +51,16 @@ class LslEegSource:
 
     @property
     def capabilities(self) -> DeviceCapabilities:
-        labels = {name.upper() for name in self._config.channel_names}
+        roles = self._config.channel_roles or (ChannelRole.EEG,) * len(self._config.channel_names)
+        eeg_labels = {
+            name.upper()
+            for name, role in zip(self._config.channel_names, roles, strict=True)
+            if role == ChannelRole.EEG
+        }
         return DeviceCapabilities(
             source_name="lsl",
             raw_eeg=True,
-            frontal_asymmetry_possible={"F3", "F4"}.issubset(labels),
+            frontal_asymmetry_possible={"F3", "F4"}.issubset(eeg_labels),
             has_signal_quality=False,
             sample_rate_hz=self._config.sampling_rate_hz,
             notes=("LSL clock correction should be retained in the recording provenance.",),
@@ -85,5 +108,7 @@ class LslEegSource:
             sampling_rate_hz=self._config.sampling_rate_hz,
             source="lsl",
             device_id=self._config.source_id,
-            metadata={"timestamp_origin": "lsl_clock"},
+            metadata={"timestamp_origin": "lsl_clock", "units": self._config.units},
+            channel_roles=self._config.channel_roles,
+            units=self._config.units,
         )

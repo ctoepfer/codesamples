@@ -13,7 +13,7 @@ import numpy as np
 
 from packscope.errors import ConfigurationError
 from packscope.io.serialization import from_dict
-from packscope.models import EegFrame, GazeSample
+from packscope.models import ChannelRole, EegFrame, GazeSample
 
 
 def read_payload(path: Path) -> Any:
@@ -66,6 +66,8 @@ def read_eeg_log(path: Path, *, sampling_rate_hz: float | None = None, window_s:
                     item = dict(item)
                     item["channel_names"] = tuple(item["channel_names"])
                     item["quality_flags"] = tuple(item.get("quality_flags", ()))
+                    if "channel_roles" in item and item["channel_roles"] is not None:
+                        item["channel_roles"] = tuple(ChannelRole(r) for r in item["channel_roles"])
                     frame = EegFrame(**item)
                 frames.append(frame)
         windows = []

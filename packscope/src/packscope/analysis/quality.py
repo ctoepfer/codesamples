@@ -61,46 +61,52 @@ def assess_eeg_quality(frame: EegFrame, config: EegQualityConfig | None = None) 
     if duration_s < config.min_duration_s:
         flags.append("insufficient_duration")
 
-    channel_stds = np.std(frame.samples, axis=1)
-    if config.max_flatline_std is not None and np.any(channel_stds <= config.max_flatline_std):
-        flags.append("flatline_channel")
+    eeg_indices = frame.eeg_channel_indices
+    if not eeg_indices:
+        flags.append("no_eeg_channels")
+        maximum_absolute_amplitude = 0.0
+    else:
+        eeg_samples = frame.samples[list(eeg_indices), :]
+        channel_stds = np.std(eeg_samples, axis=1)
+        if config.max_flatline_std is not None and np.any(channel_stds <= config.max_flatline_std):
+            flags.append("flatline_channel")
 
-    maximum_absolute_amplitude = float(np.max(np.abs(frame.samples)))
-    if config.max_absolute_amplitude is not None and maximum_absolute_amplitude > config.max_absolute_amplitude:
-        flags.append("amplitude_exceeds_limit")
+        maximum_absolute_amplitude = float(np.max(np.abs(eeg_samples)))
+        if config.max_absolute_amplitude is not None and maximum_absolute_amplitude > config.max_absolute_amplitude:
+            flags.append("amplitude_exceeds_limit")
 
-    if config.saturation_amplitude is not None:
-        fractions = np.mean(np.abs(frame.samples) >= config.saturation_amplitude, axis=1)
-        if np.any(fractions > config.max_saturation_fraction):
-            flags.append("amplitude_saturation")
+        if config.saturation_amplitude is not None:
+            fractions = np.mean(np.abs(eeg_samples) >= config.saturation_amplitude, axis=1)
+            if np.any(fractions > config.max_saturation_fraction):
+                flags.append("amplitude_saturation")
 
-    if config.flatline_duration_s is not None:
-        threshold = config.max_flatline_std or 0.0
-        for channel in frame.samples:
-            run = 0
-            for difference in np.abs(np.diff(channel)):
-                run = run + 1 if difference <= threshold else 0
-                if run > 0 and run / frame.sampling_rate_hz >= config.flatline_duration_s:
-                    flags.append("flatline_segment")
-                    break
+        if config.flatline_duration_s is not None:
+            threshold = config.max_flatline_std or 0.0
+            for channel in eeg_samples:
+                run = 0
+                for difference in np.abs(np.diff(channel)):
+                    run = run + 1 if difference <= threshold else 0
+                    if run > 0 and run / frame.sampling_rate_hz >= config.flatline_duration_s:
+                        flags.append("flatline_segment")
+                        break
 
-    if config.max_line_noise_ratio is not None:
-        if frame.sampling_rate_hz / 2 < config.line_noise_hz + 1 or frame.samples.shape[1] < 8:
-            flags.append("line_noise_unassessable")
-        else:
-            # Fraction of non-DC periodogram power within +/-1 Hz of mains frequency.
-            centered = frame.samples - np.mean(frame.samples, axis=1, keepdims=True)
-            with np.errstate(over="ignore", invalid="ignore"):
-                power = np.abs(np.fft.rfft(centered * np.hanning(centered.shape[1]), axis=1)) ** 2
-                frequencies = np.fft.rfftfreq(centered.shape[1], 1 / frame.sampling_rate_hz)
-                mask = np.abs(frequencies - config.line_noise_hz) <= 1
-                total = power[:, 1:].sum(axis=1)
-                ratios = np.divide(power[:, mask].sum(axis=1), total,
-                                   out=np.full_like(total, np.nan), where=total > 0)
-            if not np.any(mask) or not np.all(np.isfinite(ratios)):
+        if config.max_line_noise_ratio is not None:
+            if frame.sampling_rate_hz / 2 < config.line_noise_hz + 1 or eeg_samples.shape[1] < 8:
                 flags.append("line_noise_unassessable")
-            elif np.any(ratios > config.max_line_noise_ratio):
-                flags.append("line_noise_exceeds_limit")
+            else:
+                # Fraction of non-DC periodogram power within +/-1 Hz of mains frequency.
+                centered = eeg_samples - np.mean(eeg_samples, axis=1, keepdims=True)
+                with np.errstate(over="ignore", invalid="ignore"):
+                    power = np.abs(np.fft.rfft(centered * np.hanning(centered.shape[1]), axis=1)) ** 2
+                    frequencies = np.fft.rfftfreq(centered.shape[1], 1 / frame.sampling_rate_hz)
+                    mask = np.abs(frequencies - config.line_noise_hz) <= 1
+                    total = power[:, 1:].sum(axis=1)
+                    ratios = np.divide(power[:, mask].sum(axis=1), total,
+                                       out=np.full_like(total, np.nan), where=total > 0)
+                if not np.any(mask) or not np.all(np.isfinite(ratios)):
+                    flags.append("line_noise_unassessable")
+                elif np.any(ratios > config.max_line_noise_ratio):
+                    flags.append("line_noise_exceeds_limit")
 
     if frame.timestamps_monotonic_s.size > 1:
         expected_interval = 1.0 / frame.sampling_rate_hz

@@ -11,7 +11,7 @@ from scipy.integrate import trapezoid
 from scipy.signal import welch
 
 from packscope.analysis.quality import EegQualityConfig, assess_eeg_quality
-from packscope.models import EegFrame, MetricReason, MetricResult, MetricStatus
+from packscope.models import ChannelRole, EegFrame, MetricReason, MetricResult, MetricStatus
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,6 +47,14 @@ def band_power(
             status=MetricStatus.INSUFFICIENT_CHANNELS,
             value=None,
             reason=f"Channel '{channel_name}' is not present in the frame.",
+        )
+    assert frame.channel_roles is not None
+    if frame.channel_roles[index] != ChannelRole.EEG:
+        return MetricResult(
+            name=f"{band.name}_power:{channel_name}",
+            status=MetricStatus.INVALID_INPUT,
+            value=None,
+            reason=f"Channel '{channel_name}' has role '{frame.channel_roles[index].value}', not 'eeg'.",
         )
     if frame.samples.shape[1] < 8:
         return MetricResult(
