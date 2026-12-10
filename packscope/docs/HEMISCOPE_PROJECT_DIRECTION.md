@@ -269,3 +269,7 @@ The first useful Hemiscope prototype should be able to:
 - Export enough metadata for another researcher to understand and reproduce the analysis.
 
 **Guiding principle:** share the measurement infrastructure; keep the experiments, interfaces, and interpretations purpose-built.
+
+## 14. User interface direction
+
+See [PackScope and Hemiscope — UI Design Direction](RESEARCH_WORKBENCH_UI_DESIGN.md) for the shared dark-theme design system, separate research workspaces, interaction rules, scientific presentation guardrails, and prototype acceptance criteria.
