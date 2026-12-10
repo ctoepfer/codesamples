@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from packscope.devices.base import BandPowerSnapshot, DeviceCapabilities
-from packscope.devices.thinkgear import ThinkGearParser
+from packscope.devices.thinkgear import ThinkGearPacket, ThinkGearParser
 from packscope.errors import ConfigurationError, OptionalDependencyError
 
 
@@ -40,6 +40,8 @@ class ThinkGearSerialSource:
             sample_rate_hz=None,
             notes=(
                 "Single-channel ThinkGear data cannot produce bilateral F3/F4 alpha asymmetry.",
+                "Single-channel raw_wave integers (when emitted by hardware) are exposed via read_packets(); "
+                "read_snapshots() returns band-power snapshots only.",
                 "Band powers and eSense values are device-supplied relative measurements.",
             ),
         )
@@ -55,19 +57,26 @@ class ThinkGearSerialSource:
         self._serial = serial.Serial(self._config.port, self._config.baud_rate, timeout=0.0)
 
     def stop(self) -> None:
-        """Close the serial port if it was opened."""
+        """Close the serial port if it was opened and reset framing state."""
         if self._serial is not None:
-            self._serial.close()  # type: ignore[union-attr]
-            self._serial = None
+            try:
+                self._serial.close()  # type: ignore[union-attr]
+            finally:
+                self._serial = None
+                self._parser = ThinkGearParser()
 
-    def read_snapshots(self) -> list[BandPowerSnapshot]:
-        """Return each newly decoded band snapshot; raw-wave-only packets are omitted."""
+    def read_packets(self) -> list[ThinkGearPacket]:
+        """Return every newly decoded packet, including single-channel raw-wave packets."""
         if self._serial is None:
             raise ConfigurationError("Call start() before reading from ThinkGear serial.")
         waiting = int(self._serial.in_waiting)  # type: ignore[union-attr]
         if waiting == 0:
             return []
-        packets = self._parser.feed(self._serial.read(min(waiting, self._config.read_size)))  # type: ignore[union-attr]
+        return self._parser.feed(self._serial.read(min(waiting, self._config.read_size)))  # type: ignore[union-attr]
+
+    def read_snapshots(self) -> list[BandPowerSnapshot]:
+        """Return each newly decoded band snapshot; raw-wave-only packets are omitted."""
+        packets = self.read_packets()
         return [
             snapshot for packet in packets if (snapshot := packet.as_band_snapshot(self._config.device_id)) is not None
         ]

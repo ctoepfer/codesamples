@@ -22,8 +22,18 @@ def main() -> int:
     """Acquire one four-second raw EEG block and calculate FAA if quality permits."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", required=True, help="BrainFlow Cyton serial port")
-    parser.add_argument("--f3-index", type=int, required=True, help="physical channel index mapped to F3")
-    parser.add_argument("--f4-index", type=int, required=True, help="physical channel index mapped to F4")
+    parser.add_argument(
+        "--f3-index",
+        type=int,
+        required=True,
+        help="0-based EEG channel index mapped to F3 (0..7 on Cyton, corresponding to BrainFlow rows 1..8)",
+    )
+    parser.add_argument(
+        "--f4-index",
+        type=int,
+        required=True,
+        help="0-based EEG channel index mapped to F4 (0..7 on Cyton, corresponding to BrainFlow rows 1..8)",
+    )
     args = parser.parse_args()
 
     source = BrainFlowEegSource(
@@ -31,7 +41,9 @@ def main() -> int:
             board_id="CYTON_BOARD",
             serial_port=args.port,
             channel_labels={args.f3_index: "F3", args.f4_index: "F4"},
+            channel_index_mode="eeg_ordinal",
             device_id="openbci-cyton",
+            units="uV",
         )
     )
     source.start()

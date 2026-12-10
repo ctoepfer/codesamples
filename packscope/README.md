@@ -232,6 +232,8 @@ python examples/openbci_faa.py \
   --f4-index 1
 ```
 
+In `examples/openbci_faa.py`, `--f3-index` and `--f4-index` are 0-based EEG channel ordinals (`channel_index_mode="eeg_ordinal"`), mapping `0` and `1` to Cyton's first two EEG channels (BrainFlow rows `1` and `2`, not row `0` which is the package counter). When configuring `BrainFlowConfig` directly with the default `channel_index_mode="board_row"`, supply BrainFlow board row indices (`1..8` on Cyton); `BrainFlowEegSource.start()` rejects unmapped or out-of-range indices rather than silently dropping a label.
+
 The script returns `ln(alpha_power(F4)) - ln(alpha_power(F3))` only when both named channels are present and the window passes basic quality gates. It does not label that scalar "positive emotion," "negative emotion," or "engagement."
 
 ```python

@@ -144,12 +144,24 @@ class GazeSample:
             raise ValueError("Gaze confidence must be in [0, 1].")
 
 
+class ChannelRole(StrEnum):
+    """Declared signal role for each row in an EegFrame."""
+
+    EEG = "eeg"
+    AUX = "aux"
+    MOTION = "motion"
+    OTHER = "other"
+
+
 @dataclass(frozen=True, slots=True)
 class EegFrame:
-    """A channel-by-sample EEG block with explicit timing and channel metadata.
+    """A channel-by-sample EEG block with explicit timing, roles, units, and immutability.
 
-    Samples are expressed in the device's documented raw units. The caller must not
-    assume microvolts unless the source metadata explicitly records that convention.
+    Samples are expressed in the declared ``units`` (default ``"unspecified"``; callers
+    must not assume microvolts unless recorded explicitly). Non-decreasing timestamps
+    (including duplicate timestamps from malformed device packets) are permitted in
+    captured frames so raw records are not silently dropped; ``assess_eeg_quality()``
+    explicitly flags duplicate timestamps as ``"non_increasing_timestamps"``.
     """
 
     samples: npt.NDArray[np.float64]
@@ -160,16 +172,31 @@ class EegFrame:
     device_id: str
     quality_flags: tuple[str, ...] = ()
     metadata: Mapping[str, str | int | float | bool] = field(default_factory=dict)
+    channel_roles: tuple[ChannelRole, ...] | None = None
+    units: str = "unspecified"
 
     def __post_init__(self) -> None:
-        samples = np.asarray(self.samples, dtype=np.float64)
-        timestamps = np.asarray(self.timestamps_monotonic_s, dtype=np.float64)
+        samples = np.array(self.samples, dtype=np.float64, copy=True)
+        timestamps = np.array(self.timestamps_monotonic_s, dtype=np.float64, copy=True)
         if samples.ndim != 2:
             raise ValueError("EEG samples must have shape (channels, samples).")
         if samples.shape[0] == 0:
             raise ValueError("EEG frames require at least one explicitly named channel.")
         if samples.shape[0] != len(self.channel_names):
             raise ValueError("channel_names must match the first sample dimension.")
+        cleaned_names = tuple(self.channel_names)
+        if any(not isinstance(name, str) or not name.strip() for name in cleaned_names):
+            raise ValueError("EEG channel_names must be non-empty strings.")
+        if len({name.strip().upper() for name in cleaned_names}) != len(cleaned_names):
+            raise ValueError("EEG channel_names must be unique (case-insensitive).")
+        if self.channel_roles is None:
+            roles = tuple(ChannelRole.EEG for _ in cleaned_names)
+        else:
+            if len(self.channel_roles) != len(cleaned_names):
+                raise ValueError("channel_roles must match channel_names in length.")
+            roles = tuple(ChannelRole(role) for role in self.channel_roles)
+        if not isinstance(self.units, str) or not self.units.strip():
+            raise ValueError("units must be a non-empty string.")
         if samples.shape[1] != timestamps.size:
             raise ValueError("Each EEG sample must have one timestamp.")
         if timestamps.ndim != 1 or timestamps.size == 0:
@@ -180,8 +207,19 @@ class EegFrame:
             raise ValueError("EEG timestamps must be non-decreasing.")
         if self.sampling_rate_hz <= 0.0 or not np.isfinite(self.sampling_rate_hz):
             raise ValueError("sampling_rate_hz must be a positive finite number.")
+        samples.setflags(write=False)
+        timestamps.setflags(write=False)
         object.__setattr__(self, "samples", samples)
         object.__setattr__(self, "timestamps_monotonic_s", timestamps)
+        object.__setattr__(self, "channel_names", cleaned_names)
+        object.__setattr__(self, "channel_roles", roles)
+        object.__setattr__(self, "units", self.units.strip())
+
+    @property
+    def eeg_channel_indices(self) -> tuple[int, ...]:
+        """Row indices whose declared role is ChannelRole.EEG."""
+        assert self.channel_roles is not None
+        return tuple(idx for idx, role in enumerate(self.channel_roles) if role == ChannelRole.EEG)
 
     @property
     def start_time_s(self) -> float:

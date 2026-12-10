@@ -129,6 +129,8 @@ def test_native_ble_frame_is_labelled_with_fixed_montage(monkeypatch: pytest.Mon
     assert frame.samples.shape == (4, 1024)
     assert frame.sampling_rate_hz == 256.0
     assert frame.source == "muse_mu02"
+    assert frame.units == "uV"
+    assert frame.channel_roles is not None and all(r.value == "eeg" for r in frame.channel_roles)
     assert frame.metadata["reference"] == "Fpz"
     assert frame.metadata["connection"] == "native_ble"
     assert frame.metadata["timestamp_origin"] == "brainflow_wallclock_mapped_to_monotonic"
