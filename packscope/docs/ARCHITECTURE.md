@@ -59,6 +59,10 @@ flowchart LR
 
 ## Hardware adapters
 
+### Hardware setup schematic
+
+The [hardware setup schematic](hardware-setup.svg) (PNG preview: [hardware-setup.png](hardware-setup.png); editable D2 source: [hardware-setup.d2](hardware-setup.d2)) shows the physical study station and mutually exclusive EEG acquisition routes. Select **one** EEG route for a session (MindFlex/Arduino Brain, direct ThinkGear serial, OpenBCI via BrainFlow, Muse MU-02 via BrainFlow, or an existing LSL stream), and select **one** gaze source when running gaze-enabled sessions. Pinout, voltage-level, electrode-montage, and wireless-link requirements remain device- and revision-specific.
+
 ### MindFlex, Arduino Brain, and NeuroSky / ThinkGear
 
 The direct ThinkGear adapter implements an independent finite-state parser for the documented `0xAA 0xAA`, payload-length, payload, checksum framing. It decodes poor signal, Attention, Meditation, raw wave, and both documented eight-band payload formats. Unknown data rows are skipped safely for protocol forward compatibility. The `ThinkGearSerialSource` is a pyserial transport wrapper for a direct headset modification or Bluetooth serial bridge.[1]
@@ -244,6 +248,14 @@ packaging expectation and sensory experience must retain those as separately
 identified conditions and questionnaires; this module does not infer or subtract
 an undeclared expectation score from a taste rating.
 
-## Proposed measurement-foundation evolution
+## Approved measurement-foundation evolution
 
-The [research development roadmap](RESEARCH_DEVELOPMENT_ROADMAP.md) records a snapshot-specific implementation audit and proposed corrective work. It takes precedence over earlier aspirational descriptions when planning validation; this architecture document continues to describe the current reference implementation, not a certified recording system. Confirm audit findings against the implementation before fixing them. In particular, do not assume compatible timestamps, independent gaze validation, consent enforcement at capture, or reliable raw EEG transport solely from existing interfaces. Preserve existing adapters and CLI compatibility while introducing explicit channel roles/units, original clock evidence, event identity, quality/freshness, recoverable native archives and versioned derivatives. Keep gaze, ROI, sensory and the current offline runner in PackScope. Extract shared primitives only as Hemiscope actually consumes them. A small in-process Python foundation is the proposed initial direction; daemons and repository splitting are deferred.
+The [research development roadmap](RESEARCH_DEVELOPMENT_ROADMAP.md) records the confirmed implementation audit and approved development direction, informed by the [independent technical plan review](TECHNICAL_PLAN_REVIEW.md) (preserved as a historical record). This architecture document continues to describe the current reference implementation, not a certified recording system. In particular, do not assume compatible timestamps, independent gaze validation, consent enforcement at capture, or reliable raw EEG transport solely from existing interfaces until the corresponding P0/Phase 1 work lands.
+
+Approved architectural decisions guiding the next iterations:
+
+- **Three concrete storage/runtime contracts:** Consolidate capture and replay around (1) a versioned atomic `manifest.json`, (2) chunked binary recording segments (evaluating `.npy` vs. raw `.f64` for recovery, metadata, integrity, portability, and long-term readability before locking), and (3) an append-only `events.jsonl` log recording both experimental events and clock-sync observations.
+- **Tier 1 vs. Tier 2 timing separation:** Software-level monotonic/callback timing (**Tier 1**) is acceptable for appropriately qualified block-level auditory and gaze-dwell exploratory measurements. Hardware-verified physical timing (**Tier 2**: display photodiode and electrical/acoustic audio loopback) is required before event-locked ERP/ASSR, phase, or closed-loop feedback claims. Interfaces and exports must label timing tier explicitly so Tier 1 recordings cannot be misread as Tier 2-qualified.
+- **First-class gaze-only PackScope operation:** Decouple trial exposure and AOI attribution from EEG windows so independent packaging designers and small breweries can run complete visual-attention and sensory studies without EEG hardware.
+- **Incremental shared core & eventual monorepo:** Preserve existing PackScope adapters, CLI, and regression tests while fixing `F01–F06` and `P01–P02` in `codesamples`. Extract a small in-process shared Python core only as Hemiscope consumes it, keeping gaze, ROI, sensory, and `pipeline/runner.py` in PackScope. A dedicated Apache-2.0 monorepo (preserving Git history, attribution, `LICENSE`, and `NOTICE`) is approved as the eventual home once shared components and Hemiscope implementation justify migration; daemons remain deferred.
+- **Independent applications & UI separation:** PackScope and Hemiscope remain independent desktop applications with separate entry points, identities, and optional dependencies, communicating with the local Python measurement engine through a narrow, transport-independent interface (see [RESEARCH_WORKBENCH_UI_DESIGN.md](RESEARCH_WORKBENCH_UI_DESIGN.md)).

@@ -305,18 +305,35 @@ PackScope records the calibration and its error rather than assuming that a dete
 import numpy as np
 from packscope.gaze import AffineGazeCalibration
 
-# Raw features might be left/right iris landmark x/y values or vendor coordinates.
+# Raw features might be 2D pupil/iris centers or vendor coordinates (k=2 features here).
 # Targets are points rendered on the actual physical stimulus display.
+# In real sessions, collect >= 9 fit points plus separate held-out validation points.
 features = np.array(
     [
-        [0.12, 0.10, 0.18, 0.10],
-        [0.82, 0.10, 0.88, 0.10],
-        [0.12, 0.80, 0.18, 0.80],
-        [0.82, 0.80, 0.88, 0.80],
-        [0.47, 0.45, 0.53, 0.45],
+        [0.12, 0.10],
+        [0.82, 0.10],
+        [0.12, 0.80],
+        [0.82, 0.80],
+        [0.47, 0.45],
+        [0.47, 0.12],
+        [0.47, 0.78],
+        [0.14, 0.45],
+        [0.80, 0.45],
     ]
 )
-targets = np.array([[0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9], [0.5, 0.5]])
+targets = np.array(
+    [
+        [0.1, 0.1],
+        [0.9, 0.1],
+        [0.1, 0.9],
+        [0.9, 0.9],
+        [0.5, 0.5],
+        [0.5, 0.1],
+        [0.5, 0.9],
+        [0.1, 0.5],
+        [0.9, 0.5],
+    ]
+)
 calibration = AffineGazeCalibration.fit(features, targets)
 print(calibration.validation.percentile_95_error_norm)
 ```
@@ -799,4 +816,4 @@ metrics still require finite values. JSON serialization marks such values with
 
 ## Research-informed development plan
 
-See the [research development roadmap](docs/RESEARCH_DEVELOPMENT_ROADMAP.md) for the snapshot-specific acquisition and analysis audit, proposed shared measurement foundation, PackScope exposure/gaze/sensory milestones, Hemiscope open-loop audio milestones and gated research backlog. See the [shared UI direction](docs/RESEARCH_WORKBENCH_UI_DESIGN.md) for the proposed independent workspaces. These are planning documents, not claims of implementation or hardware validation.
+See the [research development roadmap](docs/RESEARCH_DEVELOPMENT_ROADMAP.md) for the confirmed acquisition and analysis audit, approved decision register, three-contract shared measurement foundation, PackScope gaze-first MVP milestones, Hemiscope open-loop and blinded N-of-1 milestones, and gated research backlog. See the [shared UI direction](docs/RESEARCH_WORKBENCH_UI_DESIGN.md) for the proposed independent workspaces and frontend spike, and the [independent technical plan review](docs/TECHNICAL_PLAN_REVIEW.md) for the historical audit record. These are planning documents, not claims of hardware validation.
