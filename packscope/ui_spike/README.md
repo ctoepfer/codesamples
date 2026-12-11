@@ -43,6 +43,12 @@ python bridge/pywebview_shell.py --app packscope
 python bridge/pywebview_shell.py --app hemiscope
 ```
 
+Optional Linux / Pop!_OS application menu installation (uses native GTK 4 + WebKit 6.0 when available, falling back to `pywebview` or default browser):
+
+```bash
+bash desktop/install_linux_desktop.sh
+```
+
 ## Open Decisions Tracked by This Spike
 
 - `pywebview` vs. **Tauri 2** longer-term packaging (migration cost to be evaluated; not assumed free).
