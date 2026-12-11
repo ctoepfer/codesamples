@@ -28,8 +28,8 @@ function mulberry32(seed: number): () => number {
 
 function buildMuseEeg(durationS: number, seed: number, alphaBoostStartS: number): EegTimelineData {
   const rng = mulberry32(seed);
-  // Display-rate decimated 64 Hz representation of 256 Hz Muse MU-02 capture for smooth 60fps spike rendering.
-  const fs = 64;
+  // Full native 256 Hz Muse MU-02 sampling rate for high-resolution uPlot rendering.
+  const fs = 256;
   const n = Math.floor(durationS * fs);
   const timestampsS = new Array<number>(n);
   const tp9 = new Array<number>(n);
@@ -47,12 +47,12 @@ function buildMuseEeg(durationS: number, seed: number, alphaBoostStartS: number)
     timestampsS[i] = t;
     const inBoost = t >= alphaBoostStartS ? 1.25 : 1.0;
     const inGap = gapBands.some((g) => t >= g.startS && t <= g.endS);
-    const artifact = inGap ? 45 * Math.sin(2 * Math.PI * 2.5 * t) : 0;
-    const noise = () => (rng() - 0.5) * 8;
-    tp9[i] = 14 * inBoost * Math.sin(2 * Math.PI * 9.8 * t) + 5 * Math.sin(2 * Math.PI * 19 * t) + artifact * 0.6 + noise();
-    af7[i] = 11 * inBoost * Math.sin(2 * Math.PI * 10.1 * t + 0.4) + 6 * Math.sin(2 * Math.PI * 6 * t) + artifact + noise();
-    af8[i] = 13 * inBoost * Math.sin(2 * Math.PI * 10.1 * t + 0.7) + 6 * Math.sin(2 * Math.PI * 6 * t) + artifact + noise();
-    tp10[i] = 15 * inBoost * Math.sin(2 * Math.PI * 9.9 * t + 0.2) + 5 * Math.sin(2 * Math.PI * 21 * t) + artifact * 0.8 + noise();
+    const artifact = inGap ? 34 * Math.sin(2 * Math.PI * 2.5 * t) + 12 * Math.sin(2 * Math.PI * 33 * t) : 0;
+    const noise = () => (rng() - 0.5) * 6;
+    tp9[i] = 13 * inBoost * Math.sin(2 * Math.PI * 9.8 * t) + 4.5 * Math.sin(2 * Math.PI * 19 * t) + artifact * 0.55 + noise();
+    af7[i] = 10 * inBoost * Math.sin(2 * Math.PI * 10.1 * t + 0.4) + 5 * Math.sin(2 * Math.PI * 6 * t) + artifact * 0.85 + noise();
+    af8[i] = 12 * inBoost * Math.sin(2 * Math.PI * 10.1 * t + 0.7) + 5 * Math.sin(2 * Math.PI * 6 * t) + artifact * 0.85 + noise();
+    tp10[i] = 14 * inBoost * Math.sin(2 * Math.PI * 9.9 * t + 0.2) + 4.5 * Math.sin(2 * Math.PI * 21 * t) + artifact * 0.7 + noise();
   }
 
   const gapDuration = gapBands.reduce((acc, g) => acc + (g.endS - g.startS), 0);
@@ -76,7 +76,7 @@ function buildSpectralProfile(includeAperiodic: boolean): SpectralProfile {
   const freqsHz: number[] = [];
   const psdLog10: number[] = [];
   const aperiodicFitLog10: number[] = [];
-  for (let f = 1; f <= 45; f += 0.5) {
+  for (let f = 1; f <= 45; f += 0.25) {
     freqsHz.push(f);
     const aperiodic = 1.8 - 1.05 * Math.log10(f);
     const alphaPeak = 0.55 * Math.exp(-0.5 * ((f - 10.2) / 1.1) ** 2);
@@ -284,7 +284,7 @@ export class SyntheticWorkbenchEngine implements WorkbenchEngine {
 
   async loadHemiscopeSession(): Promise<HemiscopeSession> {
     const durationS = 20; // Compressed 20s preview timeline representing 5m/10m/5m protocol stages.
-    const audioN = 600;
+    const audioN = 2400;
     const audioTimestampsS: number[] = [];
     const waveformLeft: number[] = [];
     const waveformRight: number[] = [];

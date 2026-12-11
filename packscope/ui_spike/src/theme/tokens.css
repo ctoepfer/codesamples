@@ -268,9 +268,10 @@ textarea {
 .wb-col {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   min-height: 0;
   overflow-y: auto;
+  padding-right: 2px;
 }
 
 .wb-panel {
@@ -279,7 +280,19 @@ textarea {
   border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
-  min-height: 0;
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+
+.wb-plot-host {
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.wb-plot-host .uplot {
+  display: block;
+  max-width: 100%;
 }
 
 .wb-panel-head {

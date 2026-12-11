@@ -32,26 +32,47 @@ export const StimulusCanvas: React.FC<StimulusCanvasProps> = ({
   showUncertainty,
   uncertaintyRadiusNorm,
   cursorS,
-  height = 320,
+  height = 360,
 }) => {
+  const wrapRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [cssWidth, setCssWidth] = useState(760);
   const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(null);
   const [dragNow, setDragNow] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const sync = () => {
+      const next = Math.max(320, Math.floor(wrap.clientWidth));
+      if (next > 0) setCssWidth(next);
+    };
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(wrap);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+    const w = cssWidth;
+    const h = height;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const w = canvas.width;
-    const h = canvas.height;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
 
     // 1. Draw versioned synthetic stimulus (single beer label or 3-can virtual shelf array).
     ctx.fillStyle = "#0b1118";
     ctx.fillRect(0, 0, w, h);
 
     if (variant.kind === "shelf_array") {
-      // Shelf rail
       ctx.fillStyle = "#1a2632";
       ctx.fillRect(24, h - 34, w - 48, 12);
       const cans = [
@@ -67,47 +88,46 @@ export const StimulusCanvas: React.FC<StimulusCanvasProps> = ({
         ctx.fillStyle = can.fill;
         ctx.fillRect(cx, cy, cw, ch);
         ctx.fillStyle = can.badge;
-        ctx.fillRect(cx + 10, cy + 18, cw - 20, ch - 44);
+        ctx.fillRect(cx + 12, cy + 20, cw - 24, ch - 48);
         ctx.fillStyle = "#0f172a";
-        ctx.font = "bold 14px system-ui";
+        ctx.font = "700 15px Inter, system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(can.label, cx + cw / 2, cy + ch * 0.42);
-        ctx.font = "12px system-ui";
+        ctx.font = "500 13px Inter, system-ui, sans-serif";
         ctx.fillText(can.sub, cx + cw / 2, cy + ch * 0.56);
       }
     } else {
-      // Centered bottle/can label graphic
       const lx = w * 0.22;
-      const ly = h * 0.10;
+      const ly = h * 0.09;
       const lw = w * 0.56;
-      const lh = h * 0.80;
+      const lh = h * 0.82;
       ctx.fillStyle = "#1c1917";
-      ctx.fillRect(lx - 20, 8, lw + 40, h - 16);
+      ctx.fillRect(lx - 22, 8, lw + 44, h - 16);
       ctx.fillStyle = variant.bgHex;
       ctx.fillRect(lx, ly, lw, lh);
       ctx.fillStyle = variant.accentHex;
-      ctx.fillRect(lx + 14, ly + 14, lw - 28, lh * 0.30);
+      ctx.fillRect(lx + 16, ly + 16, lw - 32, lh * 0.30);
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 16px system-ui";
+      ctx.font = "700 17px Inter, system-ui, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(variant.titleText, w / 2, ly + lh * 0.19);
+      ctx.fillText(variant.titleText, w / 2, ly + lh * 0.20);
       ctx.fillStyle = "#143026";
-      ctx.font = "bold 26px Georgia, serif";
+      ctx.font = "700 30px Georgia, serif";
       ctx.fillText(variant.subText, w / 2, ly + lh * 0.55);
       ctx.fillStyle = variant.accentHex;
-      ctx.fillRect(lx + 14, ly + lh * 0.69, lw - 28, lh * 0.17);
+      ctx.fillRect(lx + 16, ly + lh * 0.69, lw - 32, lh * 0.17);
       ctx.fillStyle = "#f8fafc";
-      ctx.font = "600 12px system-ui";
+      ctx.font = "600 13px Inter, system-ui, sans-serif";
       ctx.fillText(variant.notesText, w / 2, ly + lh * 0.79);
     }
 
-    // 2. Perceptually uniform Viridis gaze heatmap (fixed density normalization ceiling = 12 pts).
+    // 2. High-resolution (240x160) perceptually uniform Viridis gaze heatmap (fixed scale across variants).
     if (showHeatmap && variant.gazePoints.length > 0) {
-      const gw = 96;
-      const gh = 64;
+      const gw = 240;
+      const gh = 160;
       const grid = new Float32Array(gw * gh);
-      const sigma = 4.2;
-      const rad = 11;
+      const sigma = 10.5;
+      const rad = 28;
       for (const pt of variant.gazePoints) {
         const px = Math.round(pt.x * (gw - 1));
         const py = Math.round(pt.y * (gh - 1));
@@ -127,7 +147,7 @@ export const StimulusCanvas: React.FC<StimulusCanvasProps> = ({
       const octx = off.getContext("2d");
       if (octx) {
         const img = octx.createImageData(gw, gh);
-        const fixedMax = 14.0; // Fixed scale across variants for honest comparison!
+        const fixedMax = 14.0;
         for (let i = 0; i < grid.length; i++) {
           const norm = Math.min(1, grid[i] / fixedMax);
           if (norm < 0.04) continue;
@@ -142,7 +162,7 @@ export const StimulusCanvas: React.FC<StimulusCanvasProps> = ({
       }
     }
 
-    // 3. Versioned ROI rectangles + live uncertainty radius overlay.
+    // 3. Versioned ROI rectangles + live spatial-uncertainty radius overlay.
     if (showRois) {
       for (const roi of variant.rois) {
         const rx = roi.x * w;
@@ -157,12 +177,12 @@ export const StimulusCanvas: React.FC<StimulusCanvasProps> = ({
           ctx.fillStyle = "rgba(56, 189, 248, 0.12)";
           ctx.fillRect(rx, ry, rw, rh);
         }
-        ctx.fillStyle = "rgba(11, 17, 24, 0.85)";
-        ctx.fillRect(rx, Math.max(0, ry - 18), Math.min(rw, 155), 17);
+        ctx.fillStyle = "rgba(11, 17, 24, 0.88)";
+        ctx.fillRect(rx, Math.max(0, ry - 19), Math.min(rw, 165), 18);
         ctx.fillStyle = roi.color;
-        ctx.font = "600 11px system-ui";
+        ctx.font = "600 11px Inter, system-ui, sans-serif";
         ctx.textAlign = "left";
-        ctx.fillText(`${roi.label} (${roi.version})`, rx + 5, Math.max(12, ry - 5));
+        ctx.fillText(`${roi.label} (${roi.version})`, rx + 6, Math.max(13, ry - 6));
 
         if (showUncertainty && isSel) {
           const cx = rx + rw / 2;
@@ -182,11 +202,11 @@ export const StimulusCanvas: React.FC<StimulusCanvasProps> = ({
       }
     }
 
-    // 4. Scrubber-linked scanpath & fixation rings (no interpolation through gaps).
+    // 4. Scrubber-linked scanpath & fixation rings.
     if (showScanpath) {
       const visibleFix = variant.fixations.filter((f) => f.startS <= cursorS);
-      ctx.strokeStyle = "rgba(229, 237, 245, 0.65)";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(229, 237, 245, 0.72)";
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       visibleFix.forEach((f, idx) => {
         const fx = f.x * w;
@@ -199,17 +219,17 @@ export const StimulusCanvas: React.FC<StimulusCanvasProps> = ({
       for (const f of visibleFix) {
         const fx = f.x * w;
         const fy = f.y * h;
-        const r = Math.min(24, 8 + f.durationS * 3.5);
+        const r = Math.min(24, 9 + f.durationS * 3.5);
         const active = cursorS >= f.startS && cursorS <= f.endS;
         ctx.beginPath();
         ctx.arc(fx, fy, r, 0, Math.PI * 2);
-        ctx.fillStyle = active ? "rgba(56, 189, 248, 0.35)" : "rgba(18, 27, 37, 0.72)";
+        ctx.fillStyle = active ? "rgba(56, 189, 248, 0.35)" : "rgba(18, 27, 37, 0.78)";
         ctx.fill();
         ctx.strokeStyle = active ? "#38bdf8" : "#e5edf5";
         ctx.lineWidth = active ? 2.4 : 1.5;
         ctx.stroke();
         ctx.fillStyle = "#e5edf5";
-        ctx.font = "bold 11px system-ui";
+        ctx.font = "700 11px Inter, system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(String(f.index), fx, fy + 4);
       }
@@ -229,6 +249,8 @@ export const StimulusCanvas: React.FC<StimulusCanvasProps> = ({
       ctx.restore();
     }
   }, [
+    cssWidth,
+    height,
     variant,
     selectedRoiId,
     editable,
@@ -299,22 +321,22 @@ export const StimulusCanvas: React.FC<StimulusCanvasProps> = ({
   };
 
   return (
-    <canvas
-      ref={canvasRef}
-      width={680}
-      height={height}
-      onMouseDown={handleMouseDown}
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
-      style={{
-        width: "100%",
-        height: "auto",
-        borderRadius: "var(--radius-sm)",
-        border: "1px solid var(--color-border-control)",
-        cursor: editable ? "crosshair" : "pointer",
-        display: "block",
-      }}
-      aria-label={`Stimulus canvas for ${variant.label}`}
-    />
+    <div ref={wrapRef} style={{ width: "100%" }}>
+      <canvas
+        ref={canvasRef}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        style={{
+          width: `${cssWidth}px`,
+          height: `${height}px`,
+          borderRadius: "var(--radius-sm)",
+          border: "1px solid var(--color-border-control)",
+          cursor: editable ? "crosshair" : "pointer",
+          display: "block",
+        }}
+        aria-label={`Stimulus canvas for ${variant.label}`}
+      />
+    </div>
   );
 };

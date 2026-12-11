@@ -22,6 +22,8 @@ describe("SyntheticWorkbenchEngine (D09 spike contracts)", () => {
     expect(session.calibration.heldOutMedianErrorNorm).toBeGreaterThan(session.calibration.fitMedianErrorNorm);
     expect(session.variants.some((v) => v.kind === "shelf_array")).toBe(true);
     expect(session.eeg.channels.map((c) => c.name)).toEqual(["TP9", "AF7", "AF8", "TP10"]);
+    expect(session.eeg.timestampsS.length).toBe(15 * 256);
+    expect(session.spectral.freqsHz.length).toBe(177);
   });
 
   it("loads Hemiscope synthetic session with neutral condition codes, N-of-1 crossover, and 1/f exploratory fit", async () => {
@@ -32,6 +34,8 @@ describe("SyntheticWorkbenchEngine (D09 spike contracts)", () => {
     expect(session.provenance.timingTier).toBe("tier1_software_block");
     expect(session.neutralConditionCode).toMatch(/^C-\d+/);
     expect(session.eeg.channels.map((c) => c.name)).toEqual(["TP9", "AF7", "AF8", "TP10"]);
+    expect(session.eeg.timestampsS.length).toBe(20 * 256);
+    expect(session.audioTimestampsS.length).toBe(2400);
     expect(session.spectral.aperiodicFitLog10).toBeDefined();
     expect(session.nOf1Series.length).toBeGreaterThanOrEqual(3);
   });
