@@ -24,7 +24,7 @@ This document translates the research audit and approved owner decisions into ac
 
 ### Open decisions (require spike, hardware test, or future evidence)
 
-- **Binary segment format (`.npy` vs. raw `.f64`):** Evaluate recovery from abrupt termination, embedded metadata, integrity/checksums, cross-language portability, and long-term readability before locking the Phase 1 recorder format.
+- **Binary segment format (`.npy` vs. raw `.f64`):** *Resolved for Phase 1 in [RECORDING_FORMAT_EVALUATION.md](RECORDING_FORMAT_EVALUATION.md)* — adopt chunked atomic `.npy` (`<f8`, `allow_pickle=False`) with per-file SHA-256 checksums and separate `samples`/`timestamps`/`raw_timestamps` arrays, keeping `segment_format` explicit in `manifest.json`.
 - **Desktop shell migration (`pywebview` vs. Tauri 2):** Evaluate real packaging, OS WebView parity, and migration cost during/after the D09 spike.
 - **Physical Muse MU-02 capabilities:** Confirm native BLE stability vs. BLED112 behavior, raw noise floor, and accelerometer/gyroscope channel availability on physical hardware.
 - **Phase 3 hardware upgrade (Cyton vs. Unicorn; Pupil Neon vs. Tobii):** Defer until Phase 2 operational pilots demonstrate a concrete montage or micro-AOI bottleneck.
@@ -50,7 +50,7 @@ All 119 existing offline tests pass (`5.43s`), and every P0 item below was indep
 Instead of seven abstract upfront schemas, the shared core standardizes on **three concrete contracts**:
 
 1. **Versioned `manifest.json` (written atomically):** `schema_version`, app/software version, pseudonymous `session_id`/`participant_code`, `consent_ref` (scopes & version), `status` (`recording` → `finalized` | `interrupted`), `timing_tier` (`tier1_software_block` | `tier2_hardware_verified`), device descriptors (model, firmware, route, reference, channel names, channel roles, units, nominal rate), segment inventory with SHA-256 checksums and sample counts, opaque `app_protocol` payload, and separately versioned `derivatives[]`.
-2. **Chunked binary recording segments (`.npy` vs. raw `.f64` — open evaluation):** Binary float64 sample/timestamp blocks replacing bloated JSON float lists for continuous capture. A device disconnect, rate change, or montage change closes the current segment and opens a new one. Before locking the format, explicitly evaluate **`.npy`** versus **raw `.f64` + sidecar metadata** on: (a) abrupt-crash truncation/recovery, (b) self-describing header metadata, (c) checksum/integrity verification, (d) cross-language portability (Python, MATLAB/EEGLAB, Rust/Tauri, R), and (e) long-term archival readability.
+2. **Chunked binary recording segments (`npy_chunked`, `<f8`, `allow_pickle=False`):** Atomic binary float64 sample/timestamp blocks replacing bloated JSON float lists for continuous capture (see [RECORDING_FORMAT_EVALUATION.md](RECORDING_FORMAT_EVALUATION.md)). A device disconnect, rate change, or montage change closes the current segment and opens a new one.
 3. **Append-only `events.jsonl`:** One JSON line per event (`event_id`, `event_type`, `phase`: `planned` | `requested` | `rendered` | `observed`, `clock_id`, `timestamp_s`, `host_monotonic_s`, `trial_id`, `payload`), including timestamped `clock_sync` observations (BrainFlow wall/monotonic pairs, LSL `time_correction()` readings) so drift history is preserved without a database.
 
 ### Timing tier policy (Tier 1 vs. Tier 2)
