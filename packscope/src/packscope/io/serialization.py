@@ -55,13 +55,18 @@ def to_dict(value: Serializable, metadata: ExportMetadata) -> dict[str, Any]:
         payload["samples"] = value.samples.tolist()
         payload["timestamps_monotonic_s"] = value.timestamps_monotonic_s.tolist()
         payload["channel_roles"] = [role.value for role in (value.channel_roles or ())]
+        payload["clock_domain"] = str(value.clock_domain)
+        if value.raw_timestamps_s is not None:
+            payload["raw_timestamps_s"] = value.raw_timestamps_s.tolist()
     elif isinstance(value, MetricResult):
         payload["status"] = value.status.value
         if isinstance(value.value, ArtifactPath):
             payload["value_type"] = "artifact_path"
     elif isinstance(value, SessionManifest):
         payload["consent"]["granted_scopes"] = sorted(s.value for s in value.consent.granted_scopes)
-    elif not isinstance(value, GazeSample):
+    elif isinstance(value, GazeSample):
+        payload["clock_domain"] = str(value.clock_domain)
+    else:
         raise ConfigurationError("Unsupported serialization type.")
     _check_provenance(value, metadata)
     return {"schema_version": 1, "type": type(value).__name__, "metadata": asdict(metadata), "data": payload}
@@ -70,6 +75,17 @@ def to_dict(value: Serializable, metadata: ExportMetadata) -> dict[str, Any]:
 def _check_provenance(value: Serializable, metadata: ExportMetadata) -> None:
     if not set(getattr(value, "quality_flags", ())).issubset(metadata.quality_flags):
         raise ConfigurationError("Export metadata must retain all data quality flags.")
+    granted_scopes = set(metadata.consent_scopes)
+    if isinstance(value, EegFrame) and ConsentScope.EEG_RAW.value not in granted_scopes:
+        raise ConfigurationError("Missing affirmative consent scope for export: eeg_raw.")
+    if isinstance(value, GazeSample) and ConsentScope.GAZE_COORDINATES.value not in granted_scopes:
+        raise ConfigurationError("Missing affirmative consent scope for export: gaze_coordinates.")
+    if isinstance(value, MetricResult) and not granted_scopes.intersection(
+        {ConsentScope.DERIVED_METRICS.value, ConsentScope.AGGREGATED_EXPORT.value}
+    ):
+        raise ConfigurationError(
+            "Missing affirmative consent scope for export: derived_metrics or aggregated_export."
+        )
     if isinstance(value, (GazeSample, SessionManifest)) and value.calibration_id != metadata.calibration_id:
         raise ConfigurationError("Conflicting calibration provenance.")
     if isinstance(value, SessionManifest):

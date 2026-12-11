@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from packscope.devices.arduino_csv import ArduinoBrainCsvDecoder
 from packscope.devices.base import BandPowerSnapshot, DeviceCapabilities
 from packscope.errors import ConfigurationError, DeviceProtocolError, OptionalDependencyError
+from packscope.privacy import ConsentScope, SessionConsent, authorize_capture
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,10 +58,11 @@ class ArduinoBrainSerialSource:
             ),
         )
 
-    def start(self) -> None:
-        """Open the USB serial port; call read_snapshot() in a polling loop."""
+    def start(self, *, consent: SessionConsent | None = None, require_consent: bool = False) -> None:
+        """Verify derived-metrics consent and open the USB serial port for polling."""
         if self._serial is not None:
             raise ConfigurationError("The Arduino serial source is already running.")
+        authorize_capture(consent, ConsentScope.DERIVED_METRICS, required=require_consent)
         try:
             import serial
         except ImportError as error:

@@ -90,6 +90,30 @@ class SessionConsent:
             raise ConfigurationError(f"Missing affirmative consent for: {requested}.")
 
 
+def authorize_capture(
+    consent: SessionConsent | None,
+    *required_scopes: ConsentScope,
+    required: bool = False,
+) -> None:
+    """Enforce affirmative consent before starting acquisition or modality processing.
+
+    When ``required=True``, ``consent`` must be an affirmative ``SessionConsent`` instance
+    granting every scope in ``required_scopes``. When ``consent`` is provided explicitly
+    (even with ``required=False``), it is always validated against ``required_scopes`` so
+    a revoked or partial consent record is never silently ignored.
+    """
+    if consent is None:
+        if required:
+            requested = ", ".join(sorted(scope.value for scope in required_scopes))
+            suffix = f" ({requested})" if requested else ""
+            raise ConfigurationError(f"Affirmative SessionConsent is required before starting acquisition{suffix}.")
+        return
+    if not isinstance(consent, SessionConsent):
+        raise ConfigurationError("consent must be a SessionConsent instance.")
+    if required_scopes:
+        consent.requires(*required_scopes)
+
+
 @dataclass(frozen=True, slots=True)
 class SessionManifest:
     """Portable processing provenance for a single local study session."""

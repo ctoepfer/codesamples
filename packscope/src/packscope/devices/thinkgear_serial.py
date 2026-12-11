@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from packscope.devices.base import BandPowerSnapshot, DeviceCapabilities
 from packscope.devices.thinkgear import ThinkGearPacket, ThinkGearParser
 from packscope.errors import ConfigurationError, OptionalDependencyError
+from packscope.privacy import ConsentScope, SessionConsent, authorize_capture
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,10 +48,11 @@ class ThinkGearSerialSource:
             raw_wave_packets=True,
         )
 
-    def start(self) -> None:
-        """Open the serial port with a short timeout suitable for event-loop polling."""
+    def start(self, *, consent: SessionConsent | None = None, require_consent: bool = False) -> None:
+        """Verify EEG consent and open the serial port with a short polling timeout."""
         if self._serial is not None:
             raise ConfigurationError("The ThinkGear serial source is already running.")
+        authorize_capture(consent, ConsentScope.EEG_RAW, required=require_consent)
         try:
             import serial
         except ImportError as error:

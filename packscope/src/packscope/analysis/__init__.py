@@ -9,28 +9,42 @@ from packscope.analysis.attribution import (
     attribute_metric_windows,
     compute_exposure_aoi_ledger,
 )
-from packscope.analysis.baseline import robust_z_score
+from packscope.analysis.baseline import (
+    BaselineProfile,
+    fit_baseline_profile,
+    normalize_against_baseline,
+    robust_z_score,
+)
 from packscope.analysis.fixations import Fixation, detect_fixations
 from packscope.analysis.quality import EegQualityConfig, QualityReport, assess_eeg_quality
 from packscope.analysis.spectral import (
     ALPHA,
     BETA,
+    DELTA,
+    GAMMA,
     THETA,
     FrequencyBand,
+    PsdEstimate,
     band_power,
     beta_to_theta_power_ratio,
+    compute_psd,
     frontal_alpha_asymmetry,
+    gated_band_power,
 )
 
 __all__ = [
     "ALPHA",
     "BETA",
+    "DELTA",
+    "GAMMA",
     "THETA",
+    "BaselineProfile",
     "EegQualityConfig",
     "ExposureAoiLedger",
     "ExposureRoiMetrics",
     "Fixation",
     "FrequencyBand",
+    "PsdEstimate",
     "QualityReport",
     "RoiOverlapPolicy",
     "WindowAttribution",
@@ -39,7 +53,11 @@ __all__ = [
     "band_power",
     "beta_to_theta_power_ratio",
     "compute_exposure_aoi_ledger",
+    "compute_psd",
+    "fit_baseline_profile",
     "frontal_alpha_asymmetry",
+    "gated_band_power",
+    "normalize_against_baseline",
     "robust_z_score",
     "detect_fixations",
 ]

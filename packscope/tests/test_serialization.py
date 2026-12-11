@@ -25,24 +25,28 @@ def manifest() -> SessionManifest:
     )
 
 
-def metadata(calibration_id: str | None = None) -> ExportMetadata:
-    return ExportMetadata("a" * 64, "0.1.0", (), calibration_id, ("derived_metrics",))
+def metadata(
+    calibration_id: str | None = None,
+    consent_scopes: tuple[str, ...] = ("derived_metrics",),
+) -> ExportMetadata:
+    return ExportMetadata("a" * 64, "0.1.0", (), calibration_id, consent_scopes)
 
 
 def test_round_trips(tmp_path: Path) -> None:
-    objects = [
-        next(generate_eeg_frames()),
-        GazeSample(0, False),
-        MetricResult("alpha", MetricStatus.AVAILABLE, 1),
-        manifest(),
+    cases = [
+        (next(generate_eeg_frames()), metadata(consent_scopes=("eeg_raw",))),
+        (GazeSample(0, False), metadata(consent_scopes=("gaze_coordinates",))),
+        (MetricResult("alpha", MetricStatus.AVAILABLE, 1), metadata(consent_scopes=("derived_metrics",))),
+        (manifest(), metadata(consent_scopes=("derived_metrics",))),
     ]
-    for index, value in enumerate(objects):
-        text = dumps(value, metadata())
-        assert dumps(loads(text), metadata()) == text
+    for index, (value, export_meta) in enumerate(cases):
+        text = dumps(value, export_meta)
+        assert dumps(loads(text), export_meta) == text
         path = tmp_path / f"{index}.json"
-        write_json(path, value, metadata())
-        assert dumps(read_json(path), metadata()) == text
-    np.testing.assert_array_equal(loads(dumps(objects[0], metadata())).samples, objects[0].samples)
+        write_json(path, value, export_meta)
+        assert dumps(read_json(path), export_meta) == text
+    eeg_frame, eeg_meta = cases[0]
+    np.testing.assert_array_equal(loads(dumps(eeg_frame, eeg_meta)).samples, eeg_frame.samples)
 
 
 @pytest.mark.parametrize(
@@ -61,9 +65,9 @@ def test_invalid_data_and_provenance() -> None:
     with pytest.raises(ConfigurationError, match="provenance"):
         loads(json.dumps(payload))
     with pytest.raises(ConfigurationError, match="calibration"):
-        dumps(GazeSample(0, True, 0.2, 0.3, calibration_id="cal1"), metadata())
+        dumps(GazeSample(0, True, 0.2, 0.3, calibration_id="cal1"), metadata(consent_scopes=("gaze_coordinates",)))
     with pytest.raises(ConfigurationError, match="quality flags"):
-        dumps(GazeSample(0, False, quality_flags=("dropout",)), metadata())
+        dumps(GazeSample(0, False, quality_flags=("dropout",)), metadata(consent_scopes=("gaze_coordinates",)))
     with pytest.raises(ConfigurationError):
         loads('{"value": NaN}')
     with pytest.raises(ConfigurationError):

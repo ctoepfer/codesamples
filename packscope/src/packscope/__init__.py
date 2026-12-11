@@ -7,7 +7,16 @@ rather than claiming to infer emotion, intent, or medical/psychological states.
 
 from typing import Any
 
-__all__ = ["ChannelRole", "EegFrame", "GazeSample", "MetricResult", "MetricStatus", "MetricReason"]
+__all__ = [
+    "ChannelRole",
+    "ClockDomain",
+    "ClockSyncObservation",
+    "EegFrame",
+    "GazeSample",
+    "MetricResult",
+    "MetricStatus",
+    "MetricReason",
+]
 __version__ = "0.1.0"
 
 

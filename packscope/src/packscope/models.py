@@ -113,6 +113,37 @@ def _validate_finite_payload(value: object) -> None:
         raise ValueError("Unsupported structured metric field.")
 
 
+class ClockDomain(StrEnum):
+    """Explicit clock domain identifier so unmapped streams are never silently joined."""
+
+    HOST_MONOTONIC = "host_monotonic"
+    BRAINFLOW_WALL_MAPPED = "brainflow_wall_mapped"
+    HOST_ESTIMATE = "host_estimate"
+    LSL_SENDER_UNCORRECTED = "lsl_sender_uncorrected"
+    LSL_MAPPED = "lsl_mapped"
+    SYNTHETIC = "synthetic"
+
+
+@dataclass(frozen=True, slots=True)
+class ClockSyncObservation:
+    """One recorded pairing between a source clock and target clock for drift auditing."""
+
+    source_clock: str
+    target_clock: str
+    observed_at_monotonic_s: float
+    offset_s: float
+    method: str
+    residual_s: float | None = None
+
+    def __post_init__(self) -> None:
+        if any(not isinstance(v, str) or not v.strip() for v in (self.source_clock, self.target_clock, self.method)):
+            raise ValueError("ClockSyncObservation source_clock, target_clock, and method must be non-empty strings.")
+        if not np.isfinite(self.observed_at_monotonic_s) or not np.isfinite(self.offset_s):
+            raise ValueError("ClockSyncObservation timestamps and offset_s must be finite.")
+        if self.residual_s is not None and not np.isfinite(self.residual_s):
+            raise ValueError("ClockSyncObservation residual_s must be finite or None.")
+
+
 @dataclass(frozen=True, slots=True)
 class GazeSample:
     """One gaze observation in a top-left-origin normalized display coordinate space.
@@ -129,6 +160,7 @@ class GazeSample:
     source: str = "unknown"
     calibration_id: str | None = None
     quality_flags: tuple[str, ...] = ()
+    clock_domain: str = ClockDomain.HOST_MONOTONIC
 
     def __post_init__(self) -> None:
         if not np.isfinite(self.timestamp_monotonic_s):
@@ -142,6 +174,9 @@ class GazeSample:
             raise ValueError("Invalid gaze samples must not carry screen coordinates.")
         if self.confidence is not None and not (0.0 <= self.confidence <= 1.0):
             raise ValueError("Gaze confidence must be in [0, 1].")
+        if not isinstance(self.clock_domain, str) or not self.clock_domain.strip():
+            raise ValueError("Gaze clock_domain must be a non-empty string.")
+        object.__setattr__(self, "clock_domain", self.clock_domain.strip())
 
 
 class ChannelRole(StrEnum):
@@ -180,6 +215,9 @@ class EegFrame:
     metadata: Mapping[str, str | int | float | bool] = field(default_factory=dict)
     channel_roles: tuple[ChannelRole, ...] | None = None
     units: str = "unspecified"
+    clock_domain: str = ClockDomain.HOST_MONOTONIC
+    raw_timestamps_s: npt.NDArray[np.float64] | None = None
+    host_received_monotonic_s: float | None = None
 
     def __post_init__(self) -> None:
         samples = np.array(self.samples, dtype=np.float64, copy=True)
@@ -203,6 +241,8 @@ class EegFrame:
             roles = tuple(ChannelRole(role) for role in self.channel_roles)
         if not isinstance(self.units, str) or not self.units.strip():
             raise ValueError("units must be a non-empty string.")
+        if not isinstance(self.clock_domain, str) or not self.clock_domain.strip():
+            raise ValueError("clock_domain must be a non-empty string.")
         if samples.shape[1] != timestamps.size:
             raise ValueError("Each EEG sample must have one timestamp.")
         if timestamps.ndim != 1 or timestamps.size == 0:
@@ -213,6 +253,16 @@ class EegFrame:
             raise ValueError("EEG timestamps must be non-decreasing.")
         if self.sampling_rate_hz <= 0.0 or not np.isfinite(self.sampling_rate_hz):
             raise ValueError("sampling_rate_hz must be a positive finite number.")
+        raw_ts: npt.NDArray[np.float64] | None = None
+        if self.raw_timestamps_s is not None:
+            raw_ts = np.array(self.raw_timestamps_s, dtype=np.float64, copy=True)
+            if raw_ts.ndim != 1 or raw_ts.size != timestamps.size or not np.all(np.isfinite(raw_ts)):
+                raise ValueError("raw_timestamps_s must be a finite 1-D array matching sample count.")
+            raw_ts.setflags(write=False)
+        if self.host_received_monotonic_s is not None and (
+            isinstance(self.host_received_monotonic_s, bool) or not np.isfinite(self.host_received_monotonic_s)
+        ):
+            raise ValueError("host_received_monotonic_s must be finite or None.")
         samples.setflags(write=False)
         timestamps.setflags(write=False)
         object.__setattr__(self, "samples", samples)
@@ -221,6 +271,8 @@ class EegFrame:
         object.__setattr__(self, "channel_roles", roles)
         object.__setattr__(self, "metadata", dict(self.metadata))
         object.__setattr__(self, "units", self.units.strip())
+        object.__setattr__(self, "clock_domain", self.clock_domain.strip())
+        object.__setattr__(self, "raw_timestamps_s", raw_ts)
 
     @property
     def eeg_channel_indices(self) -> tuple[int, ...]:

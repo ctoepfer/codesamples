@@ -76,11 +76,15 @@ def read_eeg_log(path: Path, *, sampling_rate_hz: float | None = None, window_s:
             if size < 1:
                 raise ConfigurationError("Window must contain at least one sample.")
             for start in range(0, frame.samples.shape[1], size):
+                raw_slice = (
+                    frame.raw_timestamps_s[start : start + size] if frame.raw_timestamps_s is not None else None
+                )
                 windows.append(
                     replace(
                         frame,
                         samples=frame.samples[:, start : start + size],
                         timestamps_monotonic_s=frame.timestamps_monotonic_s[start : start + size],
+                        raw_timestamps_s=raw_slice,
                     )
                 )
         return windows
