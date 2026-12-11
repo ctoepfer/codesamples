@@ -12,7 +12,8 @@ import numpy as np
 
 from packscope.devices.base import DeviceCapabilities
 from packscope.errors import ConfigurationError, OptionalDependencyError
-from packscope.models import ChannelRole, EegFrame
+from packscope.models import ChannelRole, ClockDomain, ClockSyncObservation, EegFrame
+from packscope.privacy import ConsentScope, SessionConsent, authorize_capture
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,6 +79,13 @@ class BrainFlowEegSource:
         self._sampling_rate_hz: float | None = None
         self._eeg_channels: tuple[int, ...] | None = None
         self._resolved_channel_names: tuple[str, ...] | None = None
+        self._clock_observations: list[ClockSyncObservation] = []
+        self._last_frame_end_s: float | None = None
+
+    @property
+    def clock_observations(self) -> tuple[ClockSyncObservation, ...]:
+        """Recorded wall-to-monotonic clock observations for offline drift auditing."""
+        return tuple(self._clock_observations)
 
     @property
     def capabilities(self) -> DeviceCapabilities:
@@ -134,10 +142,11 @@ class BrainFlowEegSource:
             )
         return names
 
-    def start(self) -> None:
+    def start(self, *, consent: SessionConsent | None = None, require_consent: bool = False) -> None:
         """Connect to the board and begin buffered acquisition."""
         if self._board is not None:
             raise ConfigurationError("The BrainFlow source is already running.")
+        authorize_capture(consent, ConsentScope.EEG_RAW, required=require_consent)
         try:
             from brainflow.board_shim import BoardIds, BoardShim, BrainFlowInputParams
         except ImportError as error:
@@ -177,8 +186,19 @@ class BrainFlowEegSource:
         self._resolved_channel_names = resolved_names
         self._sampling_rate_hz = float(BoardShim.get_sampling_rate(board_id))
         # BrainFlow timestamps are wall-clock seconds. Anchor them to the local
-        # monotonic domain once so downstream windows share a non-adjusting clock.
-        self._clock_offset_s = time.monotonic() - time.time()
+        # monotonic domain and preserve paired observations for drift auditing.
+        now_mono = time.monotonic()
+        self._clock_offset_s = now_mono - time.time()
+        self._clock_observations = [
+            ClockSyncObservation(
+                source_clock="brainflow_wallclock",
+                target_clock=ClockDomain.HOST_MONOTONIC,
+                observed_at_monotonic_s=now_mono,
+                offset_s=self._clock_offset_s,
+                method="startup_wall_monotonic_anchor",
+            )
+        ]
+        self._last_frame_end_s = None
 
     def stop(self) -> None:
         """Stop acquisition and release the native board session."""
@@ -194,6 +214,7 @@ class BrainFlowEegSource:
             self._clock_offset_s = None
             self._eeg_channels = None
             self._resolved_channel_names = None
+            self._last_frame_end_s = None
 
     def read_frame(self, max_samples: int) -> EegFrame | None:
         """Return up to max_samples currently buffered by BrainFlow."""
@@ -218,16 +239,38 @@ class BrainFlowEegSource:
 
         samples = np.asarray(data[list(self._eeg_channels), :], dtype=np.float64)
         wall_timestamps = np.asarray(data[timestamp_channel, :], dtype=np.float64)
+        now_mono = time.monotonic()
+        live_offset = now_mono - time.time()
+        assert self._clock_offset_s is not None
+        drift_s = live_offset - self._clock_offset_s
+        self._clock_observations.append(
+            ClockSyncObservation(
+                source_clock="brainflow_wallclock",
+                target_clock=ClockDomain.HOST_MONOTONIC,
+                observed_at_monotonic_s=now_mono,
+                offset_s=live_offset,
+                method="read_wall_monotonic_sample",
+                residual_s=drift_s,
+            )
+        )
+        quality_flags: tuple[str, ...] = ()
         if np.any(wall_timestamps <= 0.0):
-            # Some boards may not populate a timestamp row. Retain ordering and
-            # clearly expose that host timing rather than manufacturing device time.
-            now = time.monotonic()
-            timestamps = now - np.arange(samples.shape[1] - 1, -1, -1) / self._sampling_rate_hz
+            # Some boards may not populate a timestamp row. Retain raw values and
+            # synthesize non-overlapping host monotonic timing explicitly.
+            step = 1.0 / self._sampling_rate_hz
+            timestamps = now_mono - np.arange(samples.shape[1] - 1, -1, -1) * step
+            if self._last_frame_end_s is not None and float(timestamps[0]) <= self._last_frame_end_s:
+                shift = (self._last_frame_end_s + step) - float(timestamps[0])
+                timestamps = timestamps + shift
             timestamp_origin = "host_estimate"
+            clock_domain = ClockDomain.HOST_ESTIMATE
+            quality_flags = ("clock_reconstructed_from_host",)
         else:
             timestamps = wall_timestamps + float(self._clock_offset_s)
             timestamp_origin = "brainflow_wallclock_mapped_to_monotonic"
+            clock_domain = ClockDomain.BRAINFLOW_WALL_MAPPED
 
+        self._last_frame_end_s = float(timestamps[-1])
         return EegFrame(
             samples=samples,
             timestamps_monotonic_s=timestamps,
@@ -235,12 +278,18 @@ class BrainFlowEegSource:
             sampling_rate_hz=self._sampling_rate_hz,
             source="brainflow",
             device_id=self._config.device_id,
+            quality_flags=quality_flags,
             metadata={
                 "timestamp_origin": timestamp_origin,
                 "board_id": self._config.board_id,
                 "units": self._config.units,
                 "channel_index_mode": self._config.channel_index_mode,
+                "clock_offset_s": float(self._clock_offset_s),
+                "clock_drift_s": float(drift_s),
             },
             channel_roles=(ChannelRole.EEG,) * len(self._resolved_channel_names),
             units=self._config.units,
+            clock_domain=clock_domain,
+            raw_timestamps_s=wall_timestamps,
+            host_received_monotonic_s=now_mono,
         )

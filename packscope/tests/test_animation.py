@@ -103,7 +103,7 @@ def test_gaze_gif_and_path_roundtrip(tmp_path: Path) -> None:
     with image.open(output) as opened:
         assert opened.format == "GIF" and opened.n_frames > 1
         assert opened.info["duration"] == 100
-    restored = loads(dumps(result, ExportMetadata("a" * 64, "0.1.0", (), "c", ())))
+    restored = loads(dumps(result, ExportMetadata("a" * 64, "0.1.0", (), "c", ("derived_metrics",))))
     assert restored == result and isinstance(restored.value, ArtifactPath)
     with pytest.raises(ValueError):
         MetricResult("score", MetricStatus.AVAILABLE, "not a numeric score")

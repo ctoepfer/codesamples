@@ -23,6 +23,7 @@ from packscope.devices.brainflow import BrainFlowConfig, BrainFlowEegSource
 from packscope.devices.lsl import LslEegConfig
 from packscope.errors import ConfigurationError, OptionalDependencyError
 from packscope.models import ChannelRole, EegFrame
+from packscope.privacy import ConsentScope, SessionConsent, authorize_capture
 
 MUSE_MU02_CHANNELS: tuple[str, ...] = ("TP9", "AF7", "AF8", "TP10")
 MUSE_MU02_SAMPLING_RATE_HZ = 256.0
@@ -96,10 +97,11 @@ class MuseMu02Source:
             notes=_CAPABILITY_NOTES,
         )
 
-    def start(self) -> None:
-        """Verify BrainFlow's Muse channel layout, then connect and begin streaming."""
+    def start(self, *, consent: SessionConsent | None = None, require_consent: bool = False) -> None:
+        """Verify consent and BrainFlow's Muse channel layout, then connect and begin streaming."""
         if self._inner is not None:
             raise ConfigurationError("The Muse MU-02 source is already running.")
+        authorize_capture(consent, ConsentScope.EEG_RAW, required=require_consent)
         try:
             from brainflow.board_shim import BoardIds, BoardShim
         except ImportError as error:
@@ -130,7 +132,7 @@ class MuseMu02Source:
                 units="uV",
             )
         )
-        inner.start()
+        inner.start(consent=consent, require_consent=require_consent)
         self._inner = inner
 
     def stop(self) -> None:
