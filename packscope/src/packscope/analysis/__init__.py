@@ -16,7 +16,7 @@ from packscope.analysis.baseline import (
     robust_z_score,
 )
 from packscope.analysis.fixations import Fixation, detect_fixations
-from packscope.analysis.quality import EegQualityConfig, QualityReport, assess_eeg_quality
+from packscope.analysis.quality import EegQualityConfig, QualityReport, assess_eeg_quality, is_frame_stale
 from packscope.analysis.spectral import (
     ALPHA,
     BETA,
@@ -57,6 +57,7 @@ __all__ = [
     "fit_baseline_profile",
     "frontal_alpha_asymmetry",
     "gated_band_power",
+    "is_frame_stale",
     "normalize_against_baseline",
     "robust_z_score",
     "detect_fixations",
