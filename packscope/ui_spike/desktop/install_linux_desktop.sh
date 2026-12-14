@@ -16,10 +16,11 @@ if [[ ! -d "$SPIKE_DIR/dist" ]]; then
   npm --prefix "$SPIKE_DIR" run build
 fi
 
-mkdir -p "$INSTALL_DIR/dist" "$APPS_DIR" "$ICONS_DIR"
-rm -rf "$INSTALL_DIR/dist"
-mkdir -p "$INSTALL_DIR/dist"
+mkdir -p "$INSTALL_DIR/dist" "$INSTALL_DIR/src" "$APPS_DIR" "$ICONS_DIR"
+rm -rf "$INSTALL_DIR/dist" "$INSTALL_DIR/src"
+mkdir -p "$INSTALL_DIR/dist" "$INSTALL_DIR/src"
 cp -r "$SPIKE_DIR/dist/." "$INSTALL_DIR/dist/"
+cp -r "$SPIKE_DIR/../src/." "$INSTALL_DIR/src/"
 cp "$SCRIPT_DIR/launch.py" "$INSTALL_DIR/launch.py"
 chmod +x "$INSTALL_DIR/launch.py"
 cp "$SCRIPT_DIR/packscope.svg" "$ICONS_DIR/packscope.svg"

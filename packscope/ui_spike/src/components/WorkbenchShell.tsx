@@ -44,7 +44,10 @@ export const WorkbenchShell: React.FC<WorkbenchShellProps> = ({
     <div className="wb-root">
       <div className="wb-synthetic-banner" role="status">
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <AlertIcon /> {s.banner.synthetic}
+          <AlertIcon />{" "}
+          {provenance.dataOrigin === "recorded"
+            ? "LOCAL PYTHON ENGINE ARCHIVE — Verified .npy + JSONL session (no live hardware connected)"
+            : s.banner.synthetic}
         </span>
         <span className="mono" title={s.banner.tier1Detail}>
           {s.banner.tier1}

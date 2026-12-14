@@ -3,8 +3,16 @@ import React, { useEffect, useMemo, useState } from "react";
 import { HemiscopeWorkspace } from "./apps/hemiscope/HemiscopeWorkspace";
 import { PackScopeWorkspace } from "./apps/packscope/PackScopeWorkspace";
 import { WorkbenchShell } from "./components/WorkbenchShell";
-import type { AppId, EngineInfo, HemiscopeSession, PackScopeSession, WorkbenchMode } from "./engine/contract";
-import { createWorkbenchEngine } from "./engine/pywebviewProvider";
+import type {
+  AppId,
+  EngineInfo,
+  HemiscopeSession,
+  PackScopeSession,
+  WorkbenchEngine,
+  WorkbenchMode,
+} from "./engine/contract";
+import { resolveWorkbenchEngine } from "./engine/pywebviewProvider";
+import { SyntheticWorkbenchEngine } from "./engine/syntheticProvider";
 
 function resolveInitialApp(): { app: AppId; standalone: boolean } {
   if (typeof document !== "undefined") {
@@ -24,7 +32,9 @@ function resolveInitialApp(): { app: AppId; standalone: boolean } {
 
 export const App: React.FC = () => {
   const initial = useMemo(() => resolveInitialApp(), []);
-  const engine = useMemo(() => createWorkbenchEngine(), []);
+  const [preferSynthetic, setPreferSynthetic] = useState(false);
+  const [engine, setEngine] = useState<WorkbenchEngine>(() => new SyntheticWorkbenchEngine());
+  const [hasLocalEngine, setHasLocalEngine] = useState(false);
   const [appId, setAppId] = useState<AppId>(initial.app);
   const [mode, setMode] = useState<WorkbenchMode>("review");
   const [theme, setTheme] = useState<"dark" | "light">("dark");
@@ -42,10 +52,39 @@ export const App: React.FC = () => {
   }, [theme]);
 
   useEffect(() => {
-    void engine.getEngineInfo().then(setEngineInfo);
-    void engine.loadPackScopeSession().then(setPackSession);
-    void engine.loadHemiscopeSession().then(setHemiSession);
-  }, [engine]);
+    let cancelled = false;
+    void resolveWorkbenchEngine(preferSynthetic).then(async (resolved) => {
+      if (cancelled) return;
+      setEngine(resolved);
+      const info = await resolved.getEngineInfo();
+      if (cancelled) return;
+      if (info.transport === "http" || info.transport === "pywebview") {
+        setHasLocalEngine(true);
+      }
+      setEngineInfo(info);
+      const [ps, hs] = await Promise.all([
+        resolved.loadPackScopeSession(),
+        resolved.loadHemiscopeSession(),
+      ]);
+      if (cancelled) return;
+      setPackSession(ps);
+      setHemiSession(hs);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [preferSynthetic]);
+
+  const sourceToggle = hasLocalEngine ? (
+    <button
+      type="button"
+      className="wb-btn"
+      onClick={() => setPreferSynthetic((v) => !v)}
+      title="Switch between local Python engine recordings and browser-only synthetic fixtures"
+    >
+      {preferSynthetic ? "Source: Browser Synthetic" : "Source: Python Engine"}
+    </button>
+  ) : null;
 
   if (appId === "packscope" && packSession) {
     return (
@@ -64,6 +103,7 @@ export const App: React.FC = () => {
         transport={engineInfo.transport}
         statusChips={
           <>
+            {sourceToggle}
             <span className="wb-pill wb-pill--ok">Held-Out Calibrated</span>
             <span className="wb-pill wb-pill--warn">Tier 1 Timing</span>
           </>
@@ -96,6 +136,7 @@ export const App: React.FC = () => {
         transport={engineInfo.transport}
         statusChips={
           <>
+            {sourceToggle}
             <span className="wb-pill wb-pill--ok">Stereo L/R Verified</span>
             <span className="wb-pill wb-pill--warn">Tier 1 Timing</span>
           </>
@@ -111,5 +152,5 @@ export const App: React.FC = () => {
     );
   }
 
-  return <div style={{ padding: 24, color: "var(--color-muted)" }}>Loading synthetic workbench fixtures...</div>;
+  return <div style={{ padding: 24, color: "var(--color-muted)" }}>Loading workbench session...</div>;
 };

@@ -183,15 +183,29 @@ export interface HemiscopeSession {
   researcherNote: string;
 }
 
+export interface SessionListItem {
+  sessionId: string;
+  manifestSessionId: string;
+  appName: string;
+  status: string;
+  timingTier: string;
+  createdAtUtc: string;
+  segmentCount: number;
+  gazeSampleCount: number;
+}
+
 export interface EngineInfo {
   transport: "synthetic" | "pywebview" | "http";
   dataMode: "synthetic" | "recorded";
   hardwareConnected: boolean;
+  pythonVersion?: string;
+  availableSessions?: SessionListItem[];
 }
 
 export interface WorkbenchEngine {
   getEngineInfo(): Promise<EngineInfo>;
-  loadPackScopeSession(): Promise<PackScopeSession>;
-  loadHemiscopeSession(): Promise<HemiscopeSession>;
+  listSessions?(appId?: AppId): Promise<SessionListItem[]>;
+  loadPackScopeSession(sessionId?: string): Promise<PackScopeSession>;
+  loadHemiscopeSession(sessionId?: string): Promise<HemiscopeSession>;
   saveResearcherNote(sessionId: string, note: string): Promise<{ saved: boolean }>;
 }
