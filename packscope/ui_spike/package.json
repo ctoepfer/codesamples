@@ -1,0 +1,27 @@
+{
+  "name": "workbench-ui-spike",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "D09 Frontend Spike: React/TypeScript + uPlot + Canvas2D synthetic prototypes for PackScope and Hemiscope",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "uplot": "^1.6.31"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  }
+}
