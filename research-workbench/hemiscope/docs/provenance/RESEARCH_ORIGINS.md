@@ -47,11 +47,30 @@ Pribram's neural representations and Bohm's physical interpretation influenced t
 
 Reported unusual experiences may be studied as first-person phenomena. Laboratory work on perceived body location and lucid dreaming offers examples of operationally defined measurements. A participant reporting a change in perceived self-location is not evidence that information was obtained beyond ordinary senses. [Ehrsson](SOURCES.md#ehrsson-2007); [Konkoly](SOURCES.md#konkoly-2021). Clinical near-death and anomalous-cognition research is background reading, not an active Hemiscope experimental protocol.
 
-## What the initial hardware can measure
+<a id="what-the-initial-hardware-can-measure"></a>
 
-The Muse MU-02 is a consumer dry-electrode EEG device with four sensors (TP9, AF7, AF8, TP10) and a nominal 256 Hz sample rate in the supported configuration. That allows exploratory per-sensor, stage-relative spectral analysis when the recording is qualified. Its theoretical Nyquist limit is 128 Hz; it cannot directly measure a 250 or 400 Hz carrier FFR. Sampling and analog bandwidth are separate from spatial qualification: four sensors cannot localize activity to the brainstem, reliably resolve occipital alpha, or establish whole-brain hemispheric synchrony. A future carrier FFR system would need a sample rate strictly above twice the highest carrier (for example, 1000 Hz or more for 380/420 Hz), a suitable analog passband and anti-aliasing, qualified montage and timing, and artifact controls; sample rate alone is insufficient. Sensor-pair connectivity on the Muse would be exploratory, not a measure of whole-hemisphere connectivity. It cannot detect quantum states of microtubules. Camera-assisted behavior and motion sensors may assist artifact flagging only once independently qualified; a webcam is not a substitute for EOG, EMG or polysomnography.
+## What different hardware configurations can measure
 
-Hemiscope's current timing tier concerns software-aligned stages. Phase-referenced evoked responses require physical timing qualification, a suitable recording path, and artifact controls. Audio dBFS is not the sound pressure at the ear. The device and actual acoustic levels must be qualified before human recordings, and listening must be comfortable, consented and immediately stoppable. See [project direction](../HEMISCOPE_PROJECT_DIRECTION.md).
+Hemiscope is software, not a hardware product. For physical measurements, users provide compatible external EEG sources and other equipment appropriate to the selected experiment; nothing in this repository includes or prescribes a particular instrument. What can be measured depends on the actual device, acquisition adapter, configuration and implemented endpoint. Adapter compatibility alone is not measurement qualification.
+
+| Measurement | Requirements and limits |
+| --- | --- |
+| Stage-relative EEG band power | Timestamped raw EEG, sufficient usable bandwidth, channel roles, units, continuous windows and adequate signal quality. |
+| Target-frequency power or SNR | Suitable passband, frequency resolution, artifact controls and an appropriate comparator; analysis extensions remain proposed. |
+| Beat-rate evoked ASSR | Phase-referenced analysis, qualified physical timing, reference, bandwidth and stimulus-artifact controls; not equivalent to ongoing spectral power. |
+| Carrier FFR | Sample rate strictly above twice the highest carrier (for example, 1000 Hz or more for 380/420 Hz) with suitable analog bandwidth, anti-aliasing, montage, reference and timing. Sample rate alone is insufficient; the endpoint is not implemented. |
+| Posterior alpha or sensor-pair phase statistics | Appropriate electrode coverage and reference; physiological interpretation and connectivity require additional controls. Sensor statistics are not proof of whole-brain communication. |
+| Additional physiological or behavioral context | Optional, separately qualified ECG, respiration, motion or camera observations where a protocol requires them. A webcam is not a substitute for EOG, EMG or polysomnography. |
+
+The current timing tier concerns software-aligned stages. Phase-referenced evoked responses require physical timing qualification, a suitable recording path and artifact controls. Audio dBFS is not sound pressure at the ear. The actual acoustic route and levels must be qualified before human recordings; listening must be comfortable, consented and immediately stoppable. No scalp EEG configuration in this project can detect quantum states of microtubules. See [project direction](../HEMISCOPE_PROJECT_DIRECTION.md) and [hardware compatibility and qualification](../validation/HARDWARE_QUALIFICATION_PLAN.md).
+
+### Example: a 256 Hz four-channel EEG configuration
+
+Consider an external EEG device configured for four channels (e.g., TP9, AF7, AF8, TP10) at nominal 256 Hz, such as the Muse MU-02 in that configuration. This is only an example of the measurement constraints; it is neither supplied hardware nor a default measurement profile.
+
+At 256 Hz the theoretical Nyquist limit is 128 Hz, so this configuration cannot directly measure 250 or 400 Hz carrier FFR. Its montage also lacks adequate posterior coverage and does not establish brainstem localization or whole-hemisphere connectivity. Qualified per-sensor stage-relative spectral analysis may be feasible. An optional compatible camera may assist consented behavioral observations; no camera is supplied, and camera observations are not validated sleep staging.
+
+Other external acquisition configurations may have different channel layouts, recording bandwidths, timing capabilities and accessories. Evaluate each against the endpoint requirements above rather than importing the example configuration's limitations or assuming additional hardware makes a proposed endpoint implemented or validated.
 
 ## Blinding integrity checklist
 

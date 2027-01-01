@@ -123,11 +123,18 @@ For all audio conditions, preserve the actual playback asset and the event timel
 
 Audio stimulus design should include level management, comfortable listening limits, participant stop controls, and clear instructions. Do not use flashing or startling transitions, unexpectedly loud tones, or claims that participants must continue through discomfort.
 
-## 6. EEG and Muse MU-02 considerations
+<a id="6-eeg-and-muse-mu-02-considerations"></a>
 
-The Muse MU-02 is a practical candidate for an accessible Hemiscope prototype because PackScope already has a Muse acquisition path. Its fixed four-channel montage is TP9, AF7, AF8, and TP10, with a 256 Hz sample rate in the supported configuration.
+<a id="6-device-independent-eeg-and-reference-hardware"></a>
 
-That gives Hemiscope a useful starting point for exploratory recording, but it imposes important limits:
+## 6. Device-independent EEG and external equipment
+
+Hemiscope is a software application and does not include, supply, manufacture, or prescribe a specific instrument. Users provide external compatible equipment for physical experiments. Its experiment and recording contracts are device-independent. The shared PackScope raw EEG adapters (including BrainFlow and LSL) provide a path for compatible systems, subject to adapter integration, configuration and endpoint-specific qualification. The current Hemiscope CLI does not expose a general live-device capture workflow. Support for a transport, driver or board is not physical validation. Do not hard-code sample rates, sensor names, channel counts or montage assumptions into generic protocols, analysis, registry entries or user interfaces; read those attributes from the actual recording and configuration. A camera and motion sensors are optional, consented accessories rather than required hardware.
+
+### Example: limitations of a 256 Hz four-channel EEG device
+
+For example, a compatible external device with four EEG sensors TP9, AF7, AF8, TP10 at nominal 256 Hz (such as the Muse MU-02 in that configuration) illustrates the limitations of a particular recording setup, not hardware supplied by or required for Hemiscope:
+
 
 - It is a consumer dry-electrode device, not a clinical or laboratory-grade guarantee of signal quality.
 - Fit, hair, movement, and contact can materially affect the recording.
@@ -137,7 +144,7 @@ That gives Hemiscope a useful starting point for exploratory recording, but it i
 
 Hemiscope should retain channel labels, montage, device metadata, and quality outcomes with every analysis. It should prefer a typed unavailable result over filling in an unsupported metric.
 
-A future multi-channel EEG device may support additional research questions, but additional channels do not automatically make a psychological interpretation valid.
+A suitably configured multi-channel or higher-bandwidth system may support additional research questions after independent qualification and implementation of the corresponding analysis. Additional channels or sampling rate alone do not validate a psychological interpretation. See the [hardware qualification plan](validation/HARDWARE_QUALIFICATION_PLAN.md) for endpoint-specific requirements and reference examples.
 
 ## 7. Synchronization is a first-class requirement
 
@@ -212,7 +219,7 @@ This sequence is reconciled with [RESEARCH_DEVELOPMENT_ROADMAP.md](../../docs/RE
 
 - **Phase 0 — Baseline fixes & technical spikes:** Resolve confirmed PackScope acquisition/frame defects (`F01–F06`, `P01–P02`); run focused spikes for `sounddevice`/`soundfile` stereo routing and isolation, physical Muse MU-02 BLE bring-up (including accelerometer/gyroscope availability for motion-assisted artifact rejection), and the shared React/TypeScript + `uPlot`/`Canvas2D` + `pywebview` UI architecture.
 - **Phase 1 — Open-loop Hemiscope MVP (Tier 1 timing):** Build deterministic `48 kHz` stereo synthesis (binaural, monaural/physical-beat, AM/isochronic, nonbeat controls, plus independently versioned ambient/music/narration layers), mandatory L/R stereo preflight, safe playback with stop/fade-out and underrun audit, staged Baseline → Exposure → Recovery protocols, **first-class blinded N-of-1 crossover schedules**, crash-recoverable binary/JSONL recording, and offline synchronized timeline/spectral review (with exploratory tools clearly distinguished from validated findings).
-- **Phase 2 — Hardware qualification, offline spectral extensions & operational pilots:** Qualify Muse MU-02 and audio routes on real hardware; evaluate motion-assisted artifact rejection and optional offline `specparam`/FOOOF aperiodic (`1/f`) vs. periodic decomposition; add MNE/EDF+ export; run small open-loop and N-of-1 operational pilots.
+- **Phase 2 — Hardware qualification, offline spectral extensions & operational pilots:** Qualify actual supported EEG and audio configurations on real hardware, including an initial compatible test configuration; evaluate motion-assisted artifact rejection and optional offline `specparam`/FOOOF aperiodic (`1/f`) vs. periodic decomposition; add MNE/EDF+ export; run small open-loop and N-of-1 operational pilots.
 - **Phase 3 — Tier 2 physical timing & gated closed-loop audio:** Measure physical end-to-end latency via electrical/acoustic loopback; qualify multi-channel hardware (e.g., OpenBCI Cyton or Unicorn Hybrid Black) where central/posterior endpoints require it; build non-actuating closed-loop replay first, followed by supervised single-feature bounded amplitude feedback with neutral/paused fallback on stale/noisy EEG or writer fault, and optional sham/yoked evaluation.
 
 ## 12. Open decisions
@@ -234,7 +241,7 @@ The first useful Hemiscope release (open-loop MVP) should be able to:
 - Deterministically synthesize or load versioned binaural, monaural/physical-beat, AM, and nonbeat stimuli (with optional independent ambient/music/narration layers) and record the actual playback event timeline.
 - Verify stereo L/R routing and participant-approved listening level before capture, with an always-accessible non-auditory stop control.
 - Support both single-session protocols and **blinded N-of-1 multi-session crossover series** under neutral condition codes.
-- Capture Muse MU-02 (or BrainFlow/LSL) EEG with explicit channel roles, units, device provenance, and optional motion telemetry when available.
+- Capture raw EEG through compatible acquisition adapters (including BrainFlow, LSL and appropriate device-specific adapters where integrated), with explicit channel roles, units, device provenance, and optional motion telemetry when available.
 - Preserve raw data in a crash-recoverable local session archive with an immutable manifest and explicit **Tier 1** timing qualification badge.
 - Identify poor-quality, stale, or missing data without silently repairing it.
 - Produce descriptive, baseline-relative spectral analysis (plus clearly labeled exploratory tools) without assigning unsupported mental-state labels.
@@ -248,4 +255,4 @@ See [PackScope and Hemiscope — UI Design Direction](../../docs/RESEARCH_WORKBE
 
 ## 15. Research-informed priorities & review alignment
 
-See [RESEARCH_DEVELOPMENT_ROADMAP.md](../../docs/RESEARCH_DEVELOPMENT_ROADMAP.md) for the current approved decision register, parallel development tracks, Tier 1 vs. Tier 2 timing rules, technology adoption table, and gated research backlog, and [TECHNICAL_PLAN_REVIEW.md](../../docs/TECHNICAL_PLAN_REVIEW.md) for the historical independent audit that informed these updates. Beat-rate ASSR, carrier FFR, ongoing power, aperiodic `1/f` background, sensor connectivity, and self-report remain distinct endpoints; a four-channel Muse MU-02 cannot establish hemisphere synchronization, high-frequency carrier FFR, or reliable occipital alpha. Closed-loop audio remains a significant long-term objective following reliable open-loop capture, replay, and Tier 2 timing qualification; connectivity-driven feedback and named-state classifiers remain deferred/excluded.
+See [RESEARCH_DEVELOPMENT_ROADMAP.md](../../docs/RESEARCH_DEVELOPMENT_ROADMAP.md) for the current approved decision register, parallel development tracks, Tier 1 vs. Tier 2 timing rules, technology adoption table, and gated research backlog, and [TECHNICAL_PLAN_REVIEW.md](../../docs/TECHNICAL_PLAN_REVIEW.md) for the historical independent audit that informed these updates. Beat-rate ASSR, carrier FFR, ongoing power, aperiodic `1/f` background, sensor connectivity, and self-report remain distinct endpoints; a four-channel, 256 Hz example configuration (such as a compatible Muse MU-02) cannot establish whole-hemisphere synchronization, high-frequency carrier FFR, or reliable occipital alpha. Other configurations must be evaluated against their own montage, bandwidth, timing and implementation requirements. Closed-loop audio remains a significant long-term objective following reliable open-loop capture, replay, and Tier 2 timing qualification; connectivity-driven feedback and named-state classifiers remain deferred/excluded.

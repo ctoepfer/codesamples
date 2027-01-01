@@ -2,7 +2,7 @@
 
 ![Hemiscope concept illustration: tuning forks, stereo audio, staged listening and four EEG channel traces](docs/images/hemiscope-illustration.webp)
 
-*Concept illustration. Waveforms and the version/live badge are illustrative, not measured data or a release status.*
+*Concept illustration. The four example channels, waveforms and version/live badge are illustrative, not hardware requirements, measured data or a release status.*
 
 Research tools for auditory stimulation and EEG: deterministic stereo synthesis, blinded N-of-1 crossover studies, safety-gated open-loop playback, and stage-aligned analysis.
 
@@ -18,6 +18,10 @@ hemiscope --help
 ```
 
 The `audio` extra is only needed for playback through real hardware.
+
+## External equipment and compatibility
+
+Hemiscope is a software-only research project. For physical experiments, users supply their own compatible external EEG and audio equipment; no specific models, instruments or accessories are included with the software. Hemiscope uses device-independent EEG frames and recording metadata through integrated PackScope acquisition interfaces (including BrainFlow and LSL where supported). Compatibility is distinct from endpoint-specific measurement qualification; a supported recording source is not automatically qualified for every analysis. A camera and other auxiliary sensors are optional unless a selected protocol requires their measurements. See [external equipment compatibility and endpoint qualification](docs/validation/HARDWARE_QUALIFICATION_PLAN.md).
 
 ## Layout
 

@@ -17,11 +17,11 @@ For example H-002 compares monaural vs binaural at fixed chosen parameters after
 | Target-bin power or SNR | Predeclare resolution/bin and neighboring noise estimate; control spectral leakage, motion and stimulus contamination; narrowband power is not proof of endogenous entrainment. |
 | Periodic vs aperiodic components | Proposed sensitivity analysis of spectral background and peaks; qualify fit quality and model range; no assumed oscillation when a peak is absent. |
 | Phase-aligned evoked ASSR | Separate endpoint with qualified physical timing and phase-aligned epochs before FFT; unavailable without qualification. |
-| Carrier FFR | Separate higher-frequency endpoint; unavailable on nominal Muse for 250/400 Hz; require appropriate hardware. |
+| Carrier FFR | Separate higher-frequency endpoint; unavailable on a nominal 256 Hz acquisition configuration for 250/400 Hz; another integrated system requires appropriate bandwidth, montage, timing, artifact qualification and implemented analysis. |
 | PLV/iCOH/wPLI | Exploratory sensor-pair statistics; common reference and source mixing, estimator bias and multiple testing; no claim of anatomical communication. |
 | Subjective report | Directly collected, not inferred from EEG; private assignment guesses until lock. |
 
-Keep typed result identifiers, units, timing and qualification, accepted/rejected windows, unavailable reasons and exploratory notice in every export/UI. Do not relabel ongoing power as ASSR/FFR or supported efficacy.
+Preserve actual channel labels/roles, units and device/profile provenance; avoid pooling configurations without a prespecified comparability policy. Keep typed result identifiers, units, timing and qualification, accepted/rejected windows, unavailable reasons and exploratory notice in every export/UI. Do not relabel ongoing power as ASSR/FFR or supported efficacy.
 
 ## Signal quality and statistical unit
 
