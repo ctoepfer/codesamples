@@ -51,9 +51,26 @@ Reported unusual experiences may be studied as first-person phenomena. Laborator
 
 ## What different hardware configurations can measure
 
-Hemiscope is device-independent at the recording and experiment-contract level; compatible raw EEG adapters and their actual configuration determine what can be recorded. Sampling/analog bandwidth, montage/reference, timing, quality and endpoint implementation must be evaluated for each device and route. The maintainer's example reference headset, the Muse MU-02, is a consumer dry-electrode EEG device with four sensors (TP9, AF7, AF8, TP10) and a nominal 256 Hz sample rate in the supported configuration. That allows exploratory per-sensor, stage-relative spectral analysis when the recording is qualified. Its theoretical Nyquist limit is 128 Hz; it cannot directly measure a 250 or 400 Hz carrier FFR. Sampling and analog bandwidth are separate from spatial qualification: four sensors cannot localize activity to the brainstem, reliably resolve occipital alpha, or establish whole-brain hemispheric synchrony. A future carrier FFR system would need a sample rate strictly above twice the highest carrier (for example, 1000 Hz or more for 380/420 Hz), a suitable analog passband and anti-aliasing, qualified montage and timing, and artifact controls; sample rate alone is insufficient. Sensor-pair connectivity on the Muse would be exploratory, not a measure of whole-hemisphere connectivity. No scalp EEG configuration in this project can detect quantum states of microtubules. Optional camera-assisted behavior and motion sensors may assist artifact flagging only once independently qualified; a webcam is not a substitute for EOG, EMG or polysomnography. Other compatible raw EEG configurations can have different capabilities; see [hardware compatibility and qualification](../validation/HARDWARE_QUALIFICATION_PLAN.md).
+Hemiscope is designed around compatible raw EEG sources, not a particular headset or fixed set of electrodes. What can be measured depends on the actual device, acquisition adapter, configuration and implemented endpoint. Adapter compatibility alone is not measurement qualification.
 
-Hemiscope's current timing tier concerns software-aligned stages. Phase-referenced evoked responses require physical timing qualification, a suitable recording path, and artifact controls. Audio dBFS is not the sound pressure at the ear. The device and actual acoustic levels must be qualified before human recordings, and listening must be comfortable, consented and immediately stoppable. See [project direction](../HEMISCOPE_PROJECT_DIRECTION.md).
+| Measurement | Requirements and limits |
+| --- | --- |
+| Stage-relative EEG band power | Timestamped raw EEG, sufficient usable bandwidth, channel roles, units, continuous windows and adequate signal quality. |
+| Target-frequency power or SNR | Suitable passband, frequency resolution, artifact controls and an appropriate comparator; analysis extensions remain proposed. |
+| Beat-rate evoked ASSR | Phase-referenced analysis, qualified physical timing, reference, bandwidth and stimulus-artifact controls; not equivalent to ongoing spectral power. |
+| Carrier FFR | Sample rate strictly above twice the highest carrier (for example, 1000 Hz or more for 380/420 Hz) with suitable analog bandwidth, anti-aliasing, montage, reference and timing. Sample rate alone is insufficient; the endpoint is not implemented. |
+| Posterior alpha or sensor-pair phase statistics | Appropriate electrode coverage and reference; physiological interpretation and connectivity require additional controls. Sensor statistics are not proof of whole-brain communication. |
+| Additional physiological or behavioral context | Optional, separately qualified ECG, respiration, motion or camera observations where a protocol requires them. A webcam is not a substitute for EOG, EMG or polysomnography. |
+
+The current timing tier concerns software-aligned stages. Phase-referenced evoked responses require physical timing qualification, a suitable recording path and artifact controls. Audio dBFS is not sound pressure at the ear. The actual acoustic route and levels must be qualified before human recordings; listening must be comfortable, consented and immediately stoppable. No scalp EEG configuration in this project can detect quantum states of microtubules. See [project direction](../HEMISCOPE_PROJECT_DIRECTION.md) and [hardware compatibility and qualification](../validation/HARDWARE_QUALIFICATION_PLAN.md).
+
+### Reference example: the maintainer's initial test hardware
+
+The maintainer is beginning with a Muse MU-02, a consumer dry-electrode EEG device with four sensors (TP9, AF7, AF8, TP10) and nominal 256 Hz sampling in the reference configuration. This is one example, not required equipment or a default measurement profile for other users.
+
+At 256 Hz the theoretical Nyquist limit is 128 Hz, so this configuration cannot directly measure 250 or 400 Hz carrier FFR. Its montage also lacks adequate posterior coverage and does not establish brainstem localization or whole-hemisphere connectivity. Qualified per-sensor stage-relative spectral analysis may be feasible. The optional Logitech Brio 4K is a candidate for consented behavioral observations, not a required camera or sleep-stage detector.
+
+Other compatible users may have different channel layouts, recording bandwidths, timing capabilities and accessories. Evaluate their configuration against the endpoint requirements above rather than importing the Muse-specific limitations or assuming additional hardware makes a proposed endpoint implemented or validated.
 
 ## Blinding integrity checklist
 
