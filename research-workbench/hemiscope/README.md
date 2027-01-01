@@ -19,9 +19,9 @@ hemiscope --help
 
 The `audio` extra is only needed for playback through real hardware.
 
-## Hardware compatibility
+## External equipment and compatibility
 
-Hemiscope is designed around device-independent EEG frames and recording metadata, not one headset. The maintainer's initial test configuration is a Muse MU-02, an optional Logitech Brio 4K and a headphone/audio route. Other compatible raw EEG sources may be used through PackScope's acquisition interfaces (including BrainFlow and LSL); actual support depends on the adapter, integration and configuration. A supported recording source is not automatically qualified for every endpoint. No particular headset or camera is required by the research design, and no universal device support or turnkey capture CLI is claimed. See [hardware compatibility and endpoint qualification](docs/validation/HARDWARE_QUALIFICATION_PLAN.md).
+Hemiscope is a software-only research project. For physical experiments, users supply their own compatible external EEG and audio equipment; no specific models, instruments or accessories are included with the software. Hemiscope uses device-independent EEG frames and recording metadata through integrated PackScope acquisition interfaces (including BrainFlow and LSL where supported). Compatibility is distinct from endpoint-specific measurement qualification; a supported recording source is not automatically qualified for every analysis. A camera and other auxiliary sensors are optional unless a selected protocol requires their measurements. See [external equipment compatibility and endpoint qualification](docs/validation/HARDWARE_QUALIFICATION_PLAN.md).
 
 ## Layout
 
