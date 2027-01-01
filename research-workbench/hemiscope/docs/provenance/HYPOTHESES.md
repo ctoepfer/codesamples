@@ -3,7 +3,7 @@
 
 These IDs are reserved suggestions, not approved protocols, hypotheses already tested by Hemiscope, or claims about expected results. Before a confirmatory study, preregister target parameters, endpoints, null and alternative, comparators, sample/session count justification, exclusion rules, missingness, and analysis and unblinding plans. The initial status refers to support for the hypothesis in the literature, not the existence of a software implementation.
 
-Status vocabulary (claim level): **established**, **preliminary**, **mixed**, **not_demonstrated**, **untested**, **speculative**, **out_of_scope**. Keep exact published nulls and contrary evidence rather than rewriting history. All changes should be versioned.
+Status vocabulary (claim level): **established**, **preliminary**, **mixed**, **not_demonstrated**, **untested**, **speculative**, **out_of_scope**. Keep exact published nulls and contrary evidence rather than rewriting history. All changes should be versioned. The initial H-001 through H-016 IDs are permanent: deprecate with a reason or replacement link instead of renumbering or reusing them, and preserve the original registry revision for completed studies.
 
 <a id="h-001"></a>
 

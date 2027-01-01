@@ -1,32 +1,48 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Maintaining research provenance (proposed design)
 
-Status: **documentation proposal**; no runtime schema, migration or automated CI guard is introduced by this document. The approved [project direction](../HEMISCOPE_PROJECT_DIRECTION.md) remains authoritative. Implement in a separate reviewed change.
+Status: **Phase 2 design / not yet implemented**. This documentation baseline records the agreed design direction only. The canonical JSON registry, manifest schema extension, migration, UI provenance cards, and automated `test_provenance_docs.py` / CI guard are all proposed; none is shipped by this change. The approved [project direction](../HEMISCOPE_PROJECT_DIRECTION.md) remains authoritative. Implement in separate reviewed changes.
 
 ## Single source of truth
 
 - The user guide is explanatory and curated, not a parallel database.
 - SOURCES.md has stable source IDs; LINEAGE.md has stable feature IDs; HYPOTHESES.md has stable hypothesis IDs.
-- Do not repurpose IDs. Retire entries with replacement links or reasons. Separate origin category, evidence status for a claim, implementation state, and hardware/timing qualification.
-- If machine-readable registries are introduced, use one canonical validated JSON or TOML registry and generate the index tables (or validate generated output against it). Do not maintain competing Markdown and JSON records by hand. Keep readable narrative pages hand-authored.
+- The initial 29 source IDs, 17 feature IDs, and 16 hypothesis IDs are immutable keys. Deprecate entries with replacement links or reasons; never renumber, delete historical identities, or reuse them. Separate origin category, evidence status for a claim, implementation state, and hardware/timing qualification.
+- Phase 2 will use one canonical JSON registry at `src/hemiscope/data/provenance_registry.json`, packaged as a resource and loaded with Python's standard-library `json` (no YAML dependency). Validate its structure and cross-references; derive the source, lineage and hypothesis reference pages and future UI provenance cards from it, or verify their complete structured records against it. Do not maintain competing Markdown and JSON records by hand. Keep the readable narrative guide hand-authored. Until the registry exists, these Markdown records are the documentation baseline.
 - Record publication/edition, DOI or archive ID, URL, last reviewed date, study design, reported limitations, null/contrary findings, relevant parameter provenance and license/usage constraints. A parameter can be historical, literature-derived, independently chosen or calibrated; preserve that distinction.
 
 ## Runtime design
 
 Prefer a versioned provenance object alongside the existing protocol and stimulus specs, not a new session_meta.json. PackScope already owns the recording manifest.json and events.jsonl contract; Hemiscope stores app_protocol there. Do not change old immutable manifests. Add schema migration/version handling through the shared recording contract, only after tests and design review.
 
-Proposed fields:
-- feature_ids, source_ids, hypothesis_ids (stable lists)
-- protocol_id, protocol_version, generator_version, analysis_config_version
-- provenance_registry_version or registry digest, and a compact frozen source snapshot or immutable revision reference
-- parameter_origin (historical_example, literature_adapted, project_choice, hardware_calibrated)
-- analysis availability and timing/hardware qualification kept separate from evidence status
+### Proposed manifest boundary
 
-A source list is not a therapeutic claim and does not determine whether a metric passed signal quality gates. Retain existing spec and PCM hashes. Record the analysis config used at analysis time; preserve earlier results rather than retroactively relabeling them.
+The shared PackScope manifest schema version is distinct from the Hemiscope registry version. Propose a version bump through the shared contract and preserve backward-compatible readers. The exact nesting and migration remain subject to Phase 2 review.
+
+| Recording-time manifest (protocol-wide or neutral) | Private arm mapping (not in blinded exports) |
+| --- | --- |
+| `schema_version` | Actual `arm_id` and condition name |
+| `registry_version`, immutable revision or digest of registry snapshot | Arm-specific `feature_ids`, `source_ids`, `hypothesis_ids` |
+| `protocol_id`, protocol/generator version | Carrier/beat targets, stimulus kind, arm-specific parameter origin |
+| `candidate_hypothesis_ids` (complete list common to every arm), shared sources only if identical across arms | Condition-specific stimulus specs and identity hashes |
+| `hardware_profile` (sample rate, bandwidth if known, channel count/montage/reference, timing tier, audio route/calibration status) | Any other metadata that distinguishes an assignment |
+| Opaque randomly assigned `arm_token` | Token-to-arm mapping |
+
+Pin an immutable registry snapshot for each study and record its version and digest or immutable revision in each manifest. Retain historical snapshots so a later evidence update cannot silently change the meaning of a completed recording. Record the actual analysis config/version and registry revision used for each analysis; preserve earlier results. A historical record without provenance must load with explicit unknown/null or "unversioned" values; never infer or backfill a registry version or assignment. Keep parameter origins distinct (historical example, literature adaptation, project choice, hardware calibration).
 
 ### Blinding is a hard requirement
 
-Condition-specific IDs, hypotheses, stimulus metadata, descriptive filenames and recognizable hashes can reveal assignments. During a blinded series, public manifests, schedules, display, exports and logs may expose only neutral codes and study-level sources common to all conditions. Keep arm-specific lineage in the access-restricted blinding key/private mapping and join it only after authorized unblinding. Avoid deterministic code-to-arm assignments and do not claim that an ordinary JSON key is sealed or cryptographically protected. A known stimulus hash can act as a fingerprint; decide how to preserve integrity without exposing the mapping during capture. Include leakage tests before introducing provenance metadata.
+Condition-specific IDs, hypotheses, stimulus metadata, descriptive filenames and recognizable hashes can reveal assignments. During a blinded series, public manifests, schedules, display, exports and logs may expose only neutral codes and crossover-wide metadata identical across all conditions (except neutral session and hardware observations). Use an opaque randomly assigned arm token, not a deterministic label or a hash of a small set of known stimulus parameters. Keep the token-to-arm mapping and playback-required stimulus specifications in a separate access-restricted store; playback access does not authorize disclosure to the participant or analyst. Neither an ordinary JSON file nor a hash is a cryptographic seal. Protect any existing spec/PCM hashes and other integrity metadata that could fingerprint an arm while preserving their audit value. The authorized post-study unblinding workflow must explicitly permit joining private provenance; `analysis.py` must not implicitly unlock assignments on load. Check schedules, manifests, file paths, audio/cache access, CLI/UI output and analysis exports for leakage. Self-blinding and perceptual indistinguishability are separate limitations.
+
+### Hardware qualification
+
+Record each axis independently of claim evidence or implementation:
+
+- Sampling and analog bandwidth: sample rate, usable passband, anti-aliasing, frequency resolution and artifact limits. Carrier FFR at 380/420 Hz needs sampling strictly above 840 Hz (e.g., at least 1000 Hz), appropriate analog bandwidth and physical timing; sample rate alone is not qualification.
+- Spatial coverage and reference: actual electrode locations, usable channels, reference, and whether the montage supports the intended sensor comparisons. Muse's four sensors do not establish global interhemispheric connectivity or source localization.
+- Timing and acoustic path: measured audio-to-EEG alignment and jitter, channel isolation, output route and calibration; nominal digital level is not SPL.
+
+Gate outcomes independently on their relevant constraints; unknown or inadequate qualification must not be reported as a measured zero or a validated endpoint.
 
 ## Change review
 
@@ -40,7 +56,7 @@ Use the repository's existing decision-record convention (verify before introduc
 
 ## Proposed tests and CI acceptance
 
-1. Parse canonical registries and verify unique IDs, references, and nonempty evidence/implementation status. All local source anchor links must resolve.
+1. Parse the canonical JSON registry and verify unique IDs, nonempty evidence/implementation status, and valid references. Every lineage record must link to at least one source and one hypothesis; background-only sources and explicitly out-of-scope hypotheses may have no feature. Verify generated/validated reference pages match the registry and all local anchor links resolve.
 2. Check public preset and metric registrations for exactly one lineage identity and valid links; distinguish implemented vs proposed or unavailable. Do not use brittle AST guessing of all private helpers.
 3. Validate provenance schema and versioned round trip, including old manifests that lack provenance (explicit unknown, not inferred).
 4. Validate blinded schedule, manifest, export and user-facing output against accidental disclosure; prove authorized post-unblind joins are reproducible.
@@ -54,7 +70,7 @@ Only the document anchor/link structure can be validated at this stage. Runtime 
 ## Recommended follow-up sequence
 
 1. Review user guide and initial source IDs, hypotheses and lineage.
-2. Decide canonical registry schema and how to carry privacy/blinding-safe provenance across manifest and analysis versions.
+2. Implement the agreed JSON registry direction and review its exact schema/packaging, shared manifest migration, threat model and unblinding authorization before adding runtime fields.
 3. Add deterministic validation and documentation rendering; validate existing registrations.
 4. Add versioned runtime fields, blinding tests and integration across analysis, playback, session storage and UI.
 5. Revisit literature and evidence at meaningful milestones; archive changes with decisions and reproducible results.

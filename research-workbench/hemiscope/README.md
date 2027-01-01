@@ -29,4 +29,10 @@ See the [project direction](docs/HEMISCOPE_PROJECT_DIRECTION.md) for scope and l
 
 ## Research origins and evidence
 
-Start with the [research origins guide](docs/provenance/RESEARCH_ORIGINS.md) for the historical and scientific background, hardware limits, and interpretation of results. The [source registry](docs/provenance/SOURCES.md), [feature lineage](docs/provenance/LINEAGE.md) and [proposed hypotheses](docs/provenance/HYPOTHESES.md) distinguish evidence from implementation and future research. See the [provenance maintenance proposal](docs/provenance/MAINTENANCE.md) for planned integration; it does not describe shipped runtime features.
+Start here:
+
+1. [Research origins](docs/provenance/RESEARCH_ORIGINS.md): historical and scientific background, hardware limits, and interpretation of results.
+2. [Source registry](docs/provenance/SOURCES.md): bibliographic references and evidence limitations.
+3. [Feature lineage](docs/provenance/LINEAGE.md): what each feature draws on, what exists, and what remains qualified or proposed.
+4. [Proposed hypotheses](docs/provenance/HYPOTHESES.md): candidate research questions, not validated endpoints.
+5. [Provenance maintenance](docs/provenance/MAINTENANCE.md): contributor guidance and Phase 2 design (proposed, not implemented).
