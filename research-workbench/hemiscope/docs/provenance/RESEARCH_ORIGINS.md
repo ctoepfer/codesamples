@@ -3,6 +3,8 @@
 
 Hemiscope is a workbench for carefully measuring individual responses to sound. The project was motivated partly by Robert Monroe's auditory experiments and the questions raised by the Gateway program. It also draws on modern auditory neuroscience, signal processing and experimental design. Hemiscope is exploratory research software, not a medical device or treatment. It is not a reproduction of Hemi-Sync or a detector of mental states. Its EEG and behavioral measurements cannot test claims of non-local consciousness or resolve subcellular quantum processes.
 
+For a chronological account from nineteenth-century acoustics through modern EEG and historical government research, see [research history](HISTORY.md).
+
 This guide explains why particular features exist and how much confidence readers should place in their origins. For the detailed references, see [the source registry](SOURCES.md); for what is actually implemented, see [feature lineage](LINEAGE.md).
 
 ## From historical questions to modern experiments
@@ -50,6 +52,15 @@ Reported unusual experiences may be studied as first-person phenomena. Laborator
 The Muse MU-02 is a consumer dry-electrode EEG device with four sensors (TP9, AF7, AF8, TP10) and a nominal 256 Hz sample rate in the supported configuration. That allows exploratory per-sensor, stage-relative spectral analysis when the recording is qualified. Its theoretical Nyquist limit is 128 Hz; it cannot directly measure a 250 or 400 Hz carrier FFR. Sampling and analog bandwidth are separate from spatial qualification: four sensors cannot localize activity to the brainstem, reliably resolve occipital alpha, or establish whole-brain hemispheric synchrony. A future carrier FFR system would need a sample rate strictly above twice the highest carrier (for example, 1000 Hz or more for 380/420 Hz), a suitable analog passband and anti-aliasing, qualified montage and timing, and artifact controls; sample rate alone is insufficient. Sensor-pair connectivity on the Muse would be exploratory, not a measure of whole-hemisphere connectivity. It cannot detect quantum states of microtubules. Camera-assisted behavior and motion sensors may assist artifact flagging only once independently qualified; a webcam is not a substitute for EOG, EMG or polysomnography.
 
 Hemiscope's current timing tier concerns software-aligned stages. Phase-referenced evoked responses require physical timing qualification, a suitable recording path, and artifact controls. Audio dBFS is not the sound pressure at the ear. The device and actual acoustic levels must be qualified before human recordings, and listening must be comfortable, consented and immediately stoppable. See [project direction](../HEMISCOPE_PROJECT_DIRECTION.md).
+
+## Blinding integrity checklist
+
+- Treat neutral labels as insufficient when a co-located key, fixed default mapping, raw stimulus hash, filenames or logs can reveal conditions.
+- Monaural beats, binaural beats and nonbeat tones may sound different; peak matching does not ensure equal RMS or perceived loudness. Record confidence and perceived condition privately before unblinding.
+- Keep participant guesses and identifying stimulus information out of primary blinded analysis. Freeze the analysis and exclusions before an authorized reveal.
+- Distinguish EEG responses from hardware artifacts with independent audio-path and negative-control qualification. Monitor vigilance without assuming consumer sensors can stage sleep.
+
+These are review-driven requirements, not shipped guarantees. See [blinding plan](../validation/BLINDING_INTEGRITY_PLAN.md) and [hardware qualification plan](../validation/HARDWARE_QUALIFICATION_PLAN.md).
 
 ## Reading the results
 

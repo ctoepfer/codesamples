@@ -32,7 +32,13 @@ See the [project direction](docs/HEMISCOPE_PROJECT_DIRECTION.md) for scope and l
 Start here:
 
 1. [Research origins](docs/provenance/RESEARCH_ORIGINS.md): historical and scientific background, hardware limits, and interpretation of results.
-2. [Source registry](docs/provenance/SOURCES.md): bibliographic references and evidence limitations.
-3. [Feature lineage](docs/provenance/LINEAGE.md): what each feature draws on, what exists, and what remains qualified or proposed.
-4. [Proposed hypotheses](docs/provenance/HYPOTHESES.md): candidate research questions, not validated endpoints.
-5. [Provenance maintenance](docs/provenance/MAINTENANCE.md): contributor guidance and Phase 2 design (proposed, not implemented).
+2. [Research history](docs/provenance/HISTORY.md): chronological development from early auditory perception through modern EEG.
+3. [Source registry](docs/provenance/SOURCES.md): bibliographic references and evidence limitations.
+4. [Feature lineage](docs/provenance/LINEAGE.md): what each feature draws on, what exists, and what remains qualified or proposed.
+5. [Proposed hypotheses](docs/provenance/HYPOTHESES.md): candidate research questions, not validated endpoints.
+6. [Provenance maintenance](docs/provenance/MAINTENANCE.md): contributor guidance and Phase 2 design (proposed, not implemented).
+
+## Development and validation
+
+- [Phase 2 review-driven roadmap](docs/PHASE_2_ROADMAP.md): proposed work packages, dependencies and exit criteria, aligned with the approved workbench roadmap.
+- [Review reconciliation](docs/reviews/REVIEW_RECONCILIATION.md): supplied critiques, verified implementation findings, decisions and acceptance criteria.

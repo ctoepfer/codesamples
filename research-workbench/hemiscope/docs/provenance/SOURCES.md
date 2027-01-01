@@ -274,6 +274,53 @@ References were checked against publication metadata and/or indexed document exc
 - **Locator:** [Source](https://doi.org/10.3390/ijms25042399)
 - **Relevance and limit:** Numerical modeling of proposed optical memory mechanisms, not validation in living human brains.
 
+## Historical and experimental-method foundations (added in review follow-up)
+
+<a id="oster-1973"></a>
+
+### oster-1973
+
+- **Reference:** Oster (1973). Auditory beats in the brain.
+- **Type:** historical/scientific overview
+- **Locator:** [Source](https://doi.org/10.1038/scientificamerican1073-94)
+- **Relevance and limit:** Discusses monaural and binaural perception and attributes the 1839 observation to Dove. The original Dove publication was not consulted; no clinical or EEG efficacy implied.
+
+<a id="berger-history-2024"></a>
+
+### berger-history-2024
+
+- **Reference:** Vergani (2024). Hans Berger (1873-1941): the German psychiatrist who recorded the first electrical brain signal in humans 100 years ago.
+- **Type:** historical review
+- **Locator:** [Source](https://doi.org/10.1152/advan.00119.2024)
+- **Relevance and limit:** Historical context for the first human electrical brain recordings, not validation of neurotech interpretations.
+
+<a id="worden-marsh-1968"></a>
+
+### worden-marsh-1968
+
+- **Reference:** Worden & Marsh (1968). Frequency-following (microphonic-like) neural responses evoked by sound.
+- **Type:** empirical/methodology
+- **Locator:** [Source](https://doi.org/10.1016/0013-4694%2868%2990085-0)
+- **Relevance and limit:** Early auditory-pathway FFR characterization; not a scalp-Muse or binaural-beat entrainment study.
+
+<a id="galambos-1981"></a>
+
+### galambos-1981
+
+- **Reference:** Galambos, Makeig & Talmachoff (1981). A 40-Hz auditory potential recorded from the human scalp.
+- **Type:** empirical/methodology
+- **Locator:** [Source](https://doi.org/10.1073/pnas.78.4.2643)
+- **Relevance and limit:** Demonstrates a response to repeated auditory stimulation, not global neural synchronization or evidence for Gateway.
+
+<a id="strobl-2025"></a>
+
+### strobl-2025
+
+- **Reference:** Strobl et al. (2025). Unveiling stimulus transduction artifacts in auditory steady-state response experiments: Characterization, risks, and mitigation strategies.
+- **Type:** empirical/methodology
+- **Locator:** [Source](https://doi.org/10.1016/j.bspc.2024.107128)
+- **Relevance and limit:** Phantom and human experiments investigated equipment-related artifacts, especially click-train stimulation. Supports independent negative-control qualification; does not establish contamination in Hemiscope or specify safe thresholds for its stimuli.
+
 ## Additional sources awaiting verification
 
 A specific Gateway Intermediate Workbook edition/date and its usage rights remain unverified. Do not assign a source ID or claim an exact carrier/stage schedule until a traceable edition has been identified. Focus 10/12/15 are experiential labels, not measured EEG targets.

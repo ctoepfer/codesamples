@@ -11,7 +11,7 @@ Status vocabulary (claim level): **established**, **preliminary**, **mixed**, **
 
 **Hypothesis:** Binaural stimulation changes activity at the target frequency relative to matched control.
 
-- Evidence status: preliminary
+- Evidence status: preliminary for this specific proposed contrast; general binaural-beat entrainment evidence is mixed and heterogeneous.
 - Proposed endpoint: Target-frequency spectral SNR and baseline-relative power contrast; separate qualified evoked ASSR if available.
 - Research basis: [orozco-2020](SOURCES.md#orozco-2020), [ingendoh-2023](SOURCES.md#ingendoh-2023)
 
@@ -22,7 +22,7 @@ Status vocabulary (claim level): **established**, **preliminary**, **mixed**, **
 **Hypothesis:** Monaural stimulation produces larger beat-rate responses than matched binaural stimulation.
 
 - Evidence status: preliminary
-- Proposed endpoint: Matched active-comparator contrast; predefine unit as session, not EEG window.
+- Proposed endpoint: Matched active-comparator contrast; predefine unit as session, not EEG window. The existing peak-matched comparator does not control RMS or perceived loudness.
 - Research basis: [orozco-2020](SOURCES.md#orozco-2020)
 
 <a id="h-003"></a>
@@ -165,6 +165,10 @@ Status vocabulary (claim level): **established**, **preliminary**, **mixed**, **
 - Proposed endpoint: Exploratory within-person association with artifacts and sleepiness controlled; no causal or classifier claim.
 - Research basis: [orozco-2020](SOURCES.md#orozco-2020), [ehrsson-2007](SOURCES.md#ehrsson-2007), [konkoly-2021](SOURCES.md#konkoly-2021)
 
+
+## Before an experimental hypothesis becomes an approved study
+
+Preserve the ID and definition; specify the actual causal contrast, rationale for control condition, required qualification, planned randomized unit, confounds, exclusion policy and primary/secondary analysis. Keep external evidence, local experimental observations and synthesis of evidence separate. A single inconclusive or negative N-of-1 outcome does not automatically overturn the literature. See [analysis plan](../validation/STATISTICAL_ANALYSIS_PLAN.md).
 
 ## Outside current capability
 
