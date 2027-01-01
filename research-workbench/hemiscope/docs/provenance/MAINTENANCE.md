@@ -11,6 +11,10 @@ Status: **Phase 2 design / not yet implemented**. This documentation baseline re
 - Phase 2 will use one canonical JSON registry at `src/hemiscope/data/provenance_registry.json`, packaged as a resource and loaded with Python's standard-library `json` (no YAML dependency). Validate its structure and cross-references; derive the source, lineage and hypothesis reference pages and future UI provenance cards from it, or verify their complete structured records against it. Do not maintain competing Markdown and JSON records by hand. Keep the readable narrative guide hand-authored. Until the registry exists, these Markdown records are the documentation baseline.
 - Record publication/edition, DOI or archive ID, URL, last reviewed date, study design, reported limitations, null/contrary findings, relevant parameter provenance and license/usage constraints. A parameter can be historical, literature-derived, independently chosen or calibrated; preserve that distinction.
 
+## Contemporary research leads
+
+The [research watchlist](RESEARCH_WATCHLIST.md), [community observations](COMMUNITY_OBSERVATIONS.md) and [related projects](RELATED_PROJECTS.md) are curated narrative extensions, not second registries. All external references have stable source IDs, with practitioner, community and provider-reported categories kept separate from empirical evidence status. Preserve dated preliminary, null and contradictory findings. Do not promote a source's reported result to an established claim, copy proprietary audio or personal data, or change a hypothesis ID, approved phase or runtime default based on these notes. A newly identified study triggers verification and review, not automatic implementation.
+
 ## Runtime design
 
 Prefer a versioned provenance object alongside the existing protocol and stimulus specs, not a new session_meta.json. PackScope already owns the recording manifest.json and events.jsonl contract; Hemiscope stores app_protocol there. Do not change old immutable manifests. Add schema migration/version handling through the shared recording contract, only after tests and design review.
