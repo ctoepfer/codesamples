@@ -74,7 +74,7 @@ References were checked against publication metadata and/or indexed document exc
 
 ### parnia-2023
 
-- **Reference:** Parnia et al. (2023). AWAreness during REsuscitation – II.
+- **Reference:** Parnia et al. (2023). AWAreness during REsuscitation - II.
 - **Type:** empirical/clinical
 - **Locator:** [Source](https://pubmed.ncbi.nlm.nih.gov/37423492/)
 - **Relevance and limit:** Prospective resuscitation research; memories and EEG during CPR are not proof of awareness in confirmed absence of all brain activity. No clinical protocol is proposed here.
@@ -92,7 +92,7 @@ References were checked against publication metadata and/or indexed document exc
 
 ### escola-gascon-2026
 
-- **Reference:** Escolà-Gascón et al. (2026). Quantum evidence of nonlocal consciousness during clinical death.
+- **Reference:** Escol&agrave;-Gasc&oacute;n et al. (2026). Quantum evidence of nonlocal consciousness during clinical death.
 - **Type:** empirical/controversial
 - **Locator:** [Source](https://doi.org/10.1016/j.xinn.2026.101355)
 - **Relevance and limit:** Reports recognition after auditory exposure selected by quantum circuits; entanglement in a computing circuit does not establish entanglement or nonlocal information access in a patient. Requires independent replication and scrutiny of selection-sequence differences.
@@ -110,7 +110,7 @@ References were checked against publication metadata and/or indexed document exc
 
 ### ganzfeld-2024
 
-- **Reference:** Stage 2 Registered Report (2024). Anomalous perception in a Ganzfeld condition – A meta-analysis of more than 40 years investigation.
+- **Reference:** Stage 2 Registered Report (2024). Anomalous perception in a Ganzfeld condition - A meta-analysis of more than 40 years investigation.
 - **Type:** registered meta-analysis/controversial topic
 - **Locator:** [Source](https://f1000research.com/articles/10-234/v3)
 - **Relevance and limit:** Alternative appraisal of Ganzfeld literature; compare with null findings and assess bias, leakage and independent replication. No psi endpoint in Hemiscope.
@@ -124,7 +124,7 @@ References were checked against publication metadata and/or indexed document exc
 - **Reference:** McDonnell, W. M. (9 June 1983). Analysis and Assessment of Gateway Process, US Army intelligence assessment. CIA-RDP96-00788R001700210016-5.
 - **Type:** government assessment
 - **Locator:** [Source](https://www.govinfo.gov/content/pkg/GOVPUB-D101-PURL-gpo152943/pdf/GOVPUB-D101-PURL-gpo152943.pdf)
-- **Relevance and limit:** Historical interpretation of Monroe, Bentov, Pribram and Bohm; not a controlled EEG experiment. 10 Hz offset is illustrative; 6.8–7.5 Hz is a bodily-resonance claim, not a validated audio preset.
+- **Relevance and limit:** Historical interpretation of Monroe, Bentov, Pribram and Bohm; not a controlled EEG experiment. 10 Hz offset is illustrative; 6.8-7.5 Hz is a bodily-resonance claim, not a validated audio preset.
 
 <a id="army-hemi-sync-1983"></a>
 
@@ -133,7 +133,7 @@ References were checked against publication metadata and/or indexed document exc
 - **Reference:** Army assessment of Hemi-Sync demonstrations. CIA-RDP96-00788R001800020001-1, p. 44.
 - **Type:** government assessment
 - **Locator:** [Source](https://www.cia.gov/readingroom/docs/CIA-RDP96-00788R001800020001-1.pdf#page=44)
-- **Relevance and limit:** Describes 3–5 Hz beat range and reported demonstrations; not proof of hemisphere synchrony.
+- **Relevance and limit:** Describes 3-5 Hz beat range and reported demonstrations; not proof of hemisphere synchrony.
 
 <a id="rv-protocols-1984"></a>
 
@@ -180,7 +180,7 @@ References were checked against publication metadata and/or indexed document exc
 - **Reference:** Monroe (1993). US5213562A: Method of inducing mental, emotional and physical states of consciousness, including specific mental activity, in human beings.
 - **Type:** patent
 - **Locator:** [Source](https://patents.google.com/patent/US5213562A/en)
-- **Relevance and limit:** Illustrative 100/104 Hz tone pair (center 102 Hz, offset 4 Hz); proposed 275 Hz carrier and 4–5 Hz beat. Not validated therapeutic settings or a commercial recording specification.
+- **Relevance and limit:** Illustrative 100/104 Hz tone pair (center 102 Hz, offset 4 Hz); proposed 275 Hz carrier and 4-5 Hz beat. Not validated therapeutic settings or a commercial recording specification.
 
 <a id="monroe-1994"></a>
 

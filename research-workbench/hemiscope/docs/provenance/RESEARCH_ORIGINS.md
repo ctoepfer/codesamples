@@ -9,16 +9,16 @@ This guide explains why particular features exist and how much confidence reader
 
 | Period | Research direction | Why it matters here |
 | --- | --- | --- |
-| 1960s–1980s | Auditory and physiological models, Pribram's distributed representations, Bohm's implicate order, Bentov's mechanical-resonance hypotheses | Historical intellectual context; no assumption that these models are true. |
-| 1975–1994 | Monroe's patents and staged listening programs | Technical examples of frequency offsets, modulation, masking and staged listening. |
-| 1983–1995 | McDonnell's Army assessment, related declassified records and the AIR remote-viewing evaluation | Historical claims to distinguish from controlled experimental results. |
-| 2000s–present | Controlled auditory neuroscience, EEG methodology, studies of sleep, respiration and self-perception | Operational measurements, experimental controls and alternative explanations. |
+| 1960s-1980s | Auditory and physiological models, Pribram's distributed representations, Bohm's implicate order, Bentov's mechanical-resonance hypotheses | Historical intellectual context; no assumption that these models are true. |
+| 1975-1994 | Monroe's patents and staged listening programs | Technical examples of frequency offsets, modulation, masking and staged listening. |
+| 1983-1995 | McDonnell's Army assessment, related declassified records and the AIR remote-viewing evaluation | Historical claims to distinguish from controlled experimental results. |
+| 2000s-present | Controlled auditory neuroscience, EEG methodology, studies of sleep, respiration and self-perception | Operational measurements, experimental controls and alternative explanations. |
 
 ### Monroe and the Gateway assessment
 
 In 1983, Wayne M. McDonnell wrote a US Army intelligence assessment of the Gateway process (subsequently released through the CIA archive). It interprets sound-based training using earlier physiological and theoretical ideas. It is not a controlled trial; declassification does not amount to scientific validation. [Historical source](SOURCES.md#mcdonnell-1983).
 
-The report discusses a 10 Hz frequency difference and speculative bodily resonance around 6.8–7.5 Hz. Army demonstration notes describe 3–5 Hz beats. Monroe's patent US5213562A separately gives an illustrative 100/104 Hz pair (4 Hz difference), and discusses a 275 Hz carrier. These are documented examples, not verified settings of commercial Gateway recordings or prescriptions for relaxing, sleeping or achieving a named state. [Archive](SOURCES.md#army-hemi-sync-1983) · [Patent](SOURCES.md#monroe-1993).
+The report discusses a 10 Hz frequency difference and speculative bodily resonance around 6.8-7.5 Hz. Army demonstration notes describe 3-5 Hz beats. Monroe's patent US5213562A separately gives an illustrative 100/104 Hz pair (4 Hz difference), and discusses a 275 Hz carrier. These are documented examples, not verified settings of commercial Gateway recordings or prescriptions for relaxing, sleeping or achieving a named state. [Archive](SOURCES.md#army-hemi-sync-1983); [Patent](SOURCES.md#monroe-1993).
 
 The Gateway program uses the labels Focus 10, 12 and 15 for experiential stages, not EEG frequencies. Hemiscope's timed baseline, exposure and recovery stages are defined independently and need not correspond to any Gateway stage. No historical recording, proprietary sequence or unverified workbook edition is required. [Practitioner description](SOURCES.md#gateway-program).
 
@@ -39,11 +39,11 @@ Hemiscope records the actual stimulus and observations, compares exposure and re
 
 ## Beyond auditory stimulation
 
-Bentov's resonance proposals can inspire questions about breathing and cardiovascular physiology. Modern work on respiration-linked neural activity and sleep-related cerebrospinal fluid motion offers a measurable alternative research direction, but does not confirm Bentov's proposed mechanism. [Zelano](SOURCES.md#zelano-2016) · [Fultz](SOURCES.md#fultz-2019).
+Bentov's resonance proposals can inspire questions about breathing and cardiovascular physiology. Modern work on respiration-linked neural activity and sleep-related cerebrospinal fluid motion offers a measurable alternative research direction, but does not confirm Bentov's proposed mechanism. [Zelano](SOURCES.md#zelano-2016); [Fultz](SOURCES.md#fultz-2019).
 
 Pribram's neural representations and Bohm's physical interpretation influenced the historical discussion. Quantum Brain Dynamics, Orch OR, nonlinear field models and modern holographic simulations provide further theoretical context. They are not all the same theory, nor does mathematical consistency establish a biological mechanism. [Theoretical sources](SOURCES.md#theoretical-models-critiques-and-simulations).
 
-Reported unusual experiences may be studied as first-person phenomena. Laboratory work on perceived body location and lucid dreaming offers examples of operationally defined measurements. A participant reporting a change in perceived self-location is not evidence that information was obtained beyond ordinary senses. [Ehrsson](SOURCES.md#ehrsson-2007) · [Konkoly](SOURCES.md#konkoly-2021). Clinical near-death and anomalous-cognition research is background reading, not an active Hemiscope experimental protocol.
+Reported unusual experiences may be studied as first-person phenomena. Laboratory work on perceived body location and lucid dreaming offers examples of operationally defined measurements. A participant reporting a change in perceived self-location is not evidence that information was obtained beyond ordinary senses. [Ehrsson](SOURCES.md#ehrsson-2007); [Konkoly](SOURCES.md#konkoly-2021). Clinical near-death and anomalous-cognition research is background reading, not an active Hemiscope experimental protocol.
 
 ## What the initial hardware can measure
 
