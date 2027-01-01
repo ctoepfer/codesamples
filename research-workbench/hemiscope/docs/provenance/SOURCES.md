@@ -274,6 +274,134 @@ References were checked against publication metadata and/or indexed document exc
 - **Locator:** [Source](https://doi.org/10.3390/ijms25042399)
 - **Relevance and limit:** Numerical modeling of proposed optical memory mechanisms, not validation in living human brains.
 
+## Historical and experimental-method foundations (added in review follow-up)
+
+<a id="oster-1973"></a>
+
+### oster-1973
+
+- **Reference:** Oster (1973). Auditory beats in the brain.
+- **Type:** historical/scientific overview
+- **Locator:** [Source](https://doi.org/10.1038/scientificamerican1073-94)
+- **Relevance and limit:** Discusses monaural and binaural perception and attributes the 1839 observation to Dove. The original Dove publication was not consulted; no clinical or EEG efficacy implied.
+
+<a id="berger-history-2024"></a>
+
+### berger-history-2024
+
+- **Reference:** Vergani (2024). Hans Berger (1873-1941): the German psychiatrist who recorded the first electrical brain signal in humans 100 years ago.
+- **Type:** historical review
+- **Locator:** [Source](https://doi.org/10.1152/advan.00119.2024)
+- **Relevance and limit:** Historical context for the first human electrical brain recordings, not validation of neurotech interpretations.
+
+<a id="worden-marsh-1968"></a>
+
+### worden-marsh-1968
+
+- **Reference:** Worden & Marsh (1968). Frequency-following (microphonic-like) neural responses evoked by sound.
+- **Type:** empirical/methodology
+- **Locator:** [Source](https://doi.org/10.1016/0013-4694%2868%2990085-0)
+- **Relevance and limit:** Early auditory-pathway FFR characterization; not a scalp-Muse or binaural-beat entrainment study.
+
+<a id="galambos-1981"></a>
+
+### galambos-1981
+
+- **Reference:** Galambos, Makeig & Talmachoff (1981). A 40-Hz auditory potential recorded from the human scalp.
+- **Type:** empirical/methodology
+- **Locator:** [Source](https://doi.org/10.1073/pnas.78.4.2643)
+- **Relevance and limit:** Demonstrates a response to repeated auditory stimulation, not global neural synchronization or evidence for Gateway.
+
+<a id="strobl-2025"></a>
+
+### strobl-2025
+
+- **Reference:** Strobl et al. (2025). Unveiling stimulus transduction artifacts in auditory steady-state response experiments: Characterization, risks, and mitigation strategies.
+- **Type:** empirical/methodology
+- **Locator:** [Source](https://doi.org/10.1016/j.bspc.2024.107128)
+- **Relevance and limit:** Phantom and human experiments investigated equipment-related artifacts, especially click-train stimulation. Supports independent negative-control qualification; does not establish contamination in Hemiscope or specify safe thresholds for its stimuli.
+
+<a id="caton-1875"></a>
+
+### caton-1875
+
+- **Reference:** Caton (1875). The electric currents of the brain. British Medical Journal 2, p. 278.
+- **Type:** historical empirical record
+- **Locator:** [Source](https://echo.mpiwg-berlin.mpg.de/MPIWG:4917F9YN)
+- **Relevance and limit:** Archive catalog identifies the original report of animal brain electrical activity; no human EEG, auditory or therapeutic conclusion.
+
+<a id="licklider-1950"></a>
+
+### licklider-1950
+
+- **Reference:** Licklider, Webster & Hedlun (1950). On the Frequency Limits of Binaural Beats.
+- **Type:** empirical/psychoacoustics
+- **Locator:** [Source](https://doi.org/10.1121/1.1906629)
+- **Relevance and limit:** Measured perceptual limits as a function of carrier and frequency difference; some beats heard above 1000 Hz under limited conditions. Perceptibility is not an electrophysiological or efficacy endpoint.
+
+<a id="schwarz-taylor-2005"></a>
+
+### schwarz-taylor-2005
+
+- **Reference:** Schwarz & Taylor (2005). Human auditory steady state responses to binaural and monaural beats.
+- **Type:** empirical/methodology
+- **Locator:** [Source](https://doi.org/10.1016/j.clinph.2004.09.014)
+- **Relevance and limit:** 40 Hz active-controlled scalp ASSR; weaker binaural response in the reported conditions. Stimulus-onset averaging is not ordinary ongoing-power analysis.
+
+<a id="draganova-2008"></a>
+
+### draganova-2008
+
+- **Reference:** Draganova, Ross, Wollbrink & Pantev (2008). Cortical steady-state responses to central and peripheral auditory beats.
+- **Type:** empirical/methodology
+- **Locator:** [Source](https://doi.org/10.1093/cercor/bhm153)
+- **Relevance and limit:** MEG comparison of diotic and dichotic 40 Hz auditory stimulation. Published online 2007, journal issue 2008; this is not a consumer scalp EEG qualification.
+
+<a id="becher-2015"></a>
+
+### becher-2015
+
+- **Reference:** Becher et al. (2015). Intracranial electroencephalography power and phase synchronization changes during monaural and binaural beat stimulation.
+- **Type:** empirical
+- **Locator:** [Source](https://doi.org/10.1111/ejn.12760)
+- **Relevance and limit:** Intracranial power/phase measures under auditory contrasts; online 2014, issue 2015. Different measurement geometry and population; no transfer of spatial claims to Muse.
+
+<a id="solca-2016"></a>
+
+### solca-2016
+
+- **Reference:** Solc&agrave;, Mottaz & Guggisberg (2016). Binaural beats increase interhemispheric alpha-band coherence between auditory cortices.
+- **Type:** empirical
+- **Locator:** [Source](https://doi.org/10.1016/j.heares.2015.09.011)
+- **Relevance and limit:** Reported alpha-band coherence differences during 4/10 Hz binaural stimulation relative to controls; no corresponding behavioral aftereffect. Interpretation favored binaural integration rather than entrainment. Online 2015, issue 2016; not whole-brain synchronization.
+
+<a id="lu-2022"></a>
+
+### lu-2022
+
+- **Reference:** Lu, Mehta & Oxenham (2022). Methodological considerations when measuring and analyzing auditory steady-state responses with multi-channel EEG.
+- **Type:** empirical/methodology
+- **Locator:** [Source](https://doi.org/10.1016/j.crneur.2022.100061)
+- **Relevance and limit:** Examined reference, channel integration and phase/analysis choices for ASSR; not qualification of a four-channel wearable or a binaural treatment effect.
+
+<a id="correia-2024"></a>
+
+### correia-2024
+
+- **Reference:** Correia, Crosse & Lopez Valdes (2024). Brain Wearables: Validation Toolkit for Ear-Level EEG Sensors.
+- **Type:** methodology/device validation
+- **Locator:** [Source](https://doi.org/10.3390/s24041226)
+- **Relevance and limit:** Ear-level EEG sensor validation framework; informs qualification design, not evidence of Muse or headphone-chain qualification.
+
+<a id="arpaia-2025"></a>
+
+### arpaia-2025
+
+- **Reference:** Arpaia et al. (2025). A Systematic Review of Techniques for Artifact Detection and Artifact Category Identification in Electroencephalography from Wearable Devices.
+- **Type:** systematic review/methodology
+- **Locator:** [Source](https://doi.org/10.3390/s25185770)
+- **Relevance and limit:** Reviews wearable artifact detection and categorization; dry electrodes, coverage and mobility introduce specific challenges. Does not validate artifact handling in Hemiscope.
+
 ## Additional sources awaiting verification
 
 A specific Gateway Intermediate Workbook edition/date and its usage rights remain unverified. Do not assign a source ID or claim an exact carrier/stage schedule until a traceable edition has been identified. Focus 10/12/15 are experiential labels, not measured EEG targets.

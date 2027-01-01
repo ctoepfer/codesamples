@@ -44,6 +44,10 @@ Record each axis independently of claim evidence or implementation:
 
 Gate outcomes independently on their relevant constraints; unknown or inadequate qualification must not be reported as a measured zero or a validated endpoint.
 
+## Review-driven registry refinements
+
+The [review reconciliation](../reviews/REVIEW_RECONCILIATION.md) adds proposed requirements: claim-specific supporting, null and contradictory evidence links; internal results and overall synthesis stored separately; software verification references independent of implementation; study-level experimental validity; and endpoint/configuration-specific hardware qualification. Record source parameter provenance as a first-class field (not only prose). Track lifecycle with a deprecation reason and supersession links; reject broken/cyclic relationships, retain immutable historical definitions and avoid automatically changing external-evidence labels after one local pilot. See [Phase 2 roadmap](../PHASE_2_ROADMAP.md).
+
 ## Change review
 
 Proposed feature PR checklist:
