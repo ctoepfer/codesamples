@@ -41,6 +41,8 @@ Start here:
 4. [Feature lineage](docs/provenance/LINEAGE.md): what each feature draws on, what exists, and what remains qualified or proposed.
 5. [Proposed hypotheses](docs/provenance/HYPOTHESES.md): candidate research questions, not validated endpoints.
 6. [Provenance maintenance](docs/provenance/MAINTENANCE.md): contributor guidance and Phase 2 design (proposed, not implemented).
+7. [Research watchlist](docs/provenance/RESEARCH_WATCHLIST.md): ongoing studies, preliminary and negative results, and verification needs.
+8. [Community observations](docs/provenance/COMMUNITY_OBSERVATIONS.md) and [related projects](docs/provenance/RELATED_PROJECTS.md): practitioner questions and technical precedents, not established efficacy evidence.
 
 ## Development and validation
 

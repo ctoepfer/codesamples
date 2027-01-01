@@ -402,6 +402,127 @@ References were checked against publication metadata and/or indexed document exc
 - **Locator:** [Source](https://doi.org/10.3390/s25185770)
 - **Relevance and limit:** Reviews wearable artifact detection and categorization; dry electrodes, coverage and mobility introduce specific challenges. Does not validate artifact handling in Hemiscope.
 
+## Contemporary program reports and community leads (reviewed 2026-12-31)
+
+These sources are deliberately separate from peer-reviewed empirical work. Provider reports describe their own research; AMAs and community posts supply design questions or technical leads, not independently established evidence. Some posts were available only as indexed excerpts. Links may change or disappear; do not archive personal data or protected audio with the registry. See [research watchlist](RESEARCH_WATCHLIST.md), [community observations](COMMUNITY_OBSERVATIONS.md) and [related projects](RELATED_PROJECTS.md).
+
+<a id="neuphoria-research"></a>
+
+### neuphoria-research
+
+- **Reference:** Neuphoria. Research overview (reviewed 2026-12-31), including Cracking Consciousness/Pioneering 333 and 2026 audio and feasibility studies.
+- **Type:** provider research summary; preliminary
+- **Locator:** [Source](https://neuphoria.io/pages/research)
+- **Relevance and limit:** Organization-reported results, including near-chance Focus-condition classification, and ongoing blinded comparison; not independent verification. See [watchlist](RESEARCH_WATCHLIST.md).
+
+<a id="monroe-research-overview"></a>
+
+### monroe-research-overview
+
+- **Reference:** Monroe Institute. Research Overview (reviewed 2026-12-31).
+- **Type:** institutional research-program description
+- **Locator:** [Source](https://www.monroeinstitute.org/pages/research-overview)
+- **Relevance and limit:** Lists research directions, collaborations and evoked-response project; not empirical outcome evidence.
+
+<a id="monroe-ama-2025"></a>
+
+### monroe-ama-2025
+
+- **Reference:** Monroe Institute representatives Paul Citarella and Luigi Sciambarella. Community AMA (2025).
+- **Type:** institutional practitioner Q&A
+- **Locator:** [Source](https://www.reddit.com/r/gatewaytapes/comments/1n45918/were_paul_citarella_evp_cto_and_luigi/)
+- **Relevance and limit:** Describes EEG baseline and adaptive research; preliminary statements, not validation of EEG Focus-level inference.
+
+<a id="hemi-sync-ama-2025"></a>
+
+### hemi-sync-ama-2025
+
+- **Reference:** Hemi-Sync chairman/president Garrett Stevens and team. Community AMA (2025).
+- **Type:** commercial practitioner Q&A
+- **Locator:** [Source](https://www.reddit.com/r/gatewaytapes/comments/1n6pe7s/hi_all_this_is_garrett_stevens_chairman_president/)
+- **Relevance and limit:** Design context for layered and time-varying stimuli, guidance, practice and user differences. Commercial interest, no controlled outcome data.
+
+<a id="hemi-sync-meditation"></a>
+
+### hemi-sync-meditation
+
+- **Reference:** Hemi-Sync. Meditation product description (reviewed 2026-12-31).
+- **Type:** commercial product description
+- **Locator:** [Source](https://hemi-sync.com/product/hemi-sync-meditation-album/)
+- **Relevance and limit:** Nonverbal audio incorporating pink noise; no validated carrier targets, stage specification or efficacy inferred.
+
+<a id="reddit-unguided-2025"></a>
+
+### reddit-unguided-2025
+
+- **Reference:** r/gatewaytapes. For anyone who wants a very direct, non-guided version of Gateway (2025).
+- **Type:** community discussion; anecdote
+- **Locator:** [Source](https://www.reddit.com/r/gatewaytapes/comments/1j9737y/)
+- **Relevance and limit:** Reports differing views on narration, learning and routing; includes self-identified manufacturer employee. No independent validation.
+
+<a id="reddit-muse-eeg-2025"></a>
+
+### reddit-muse-eeg-2025
+
+- **Reference:** r/gatewaytapes. I recorded an EEG of myself listening to various focus states (March 2025).
+- **Type:** community self-experiment
+- **Locator:** [Source](https://www.reddit.com/r/gatewaytapes/comments/1j89kny)
+- **Relevance and limit:** Sequential wearable EEG and per-channel spectrograms; indexed excerpt consulted. No verified randomized controls, raw-data audit or state inference.
+
+<a id="reddit-spectrum-2026"></a>
+
+### reddit-spectrum-2026
+
+- **Reference:** r/gatewaytapes. Anyone analysed the spectral frequency of the gateway tapes? (March 2026).
+- **Type:** community technical discussion
+- **Locator:** [Source](https://www.reddit.com/r/gatewaytapes/comments/1s2at1g/anyone_analysed_the_spectral_frequency_of_the/)
+- **Relevance and limit:** Informal spectrogram inspection; no validated signal identification or reproduction of commercial content.
+
+<a id="reddit-audio-analysis-2025"></a>
+
+### reddit-audio-analysis-2025
+
+- **Reference:** r/TheGatewayTapes. Analyzing Brainwave Entertainment Signals (February 2025; title as posted).
+- **Type:** community tool announcement
+- **Locator:** [Source](https://www.reddit.com/r/TheGatewayTapes/comments/1is01jo)
+- **Relevance and limit:** Describes separate tone and modulation detection; code, license and accuracy not assessed.
+
+<a id="reddit-fft-2026"></a>
+
+### reddit-fft-2026
+
+- **Reference:** r/GatewayExperiences. Ran the actual Gateway tapes through a spectrogram analyzer (November 2026).
+- **Type:** community tool announcement
+- **Locator:** [Source](https://www.reddit.com/r/GatewayExperiences/comments/1xvjbtc/ran_the_actual_gateway_tapes_through_a/)
+- **Relevance and limit:** Reports time-resolved carrier detection and detector bugs; indexed excerpt, not verification of recording content or software.
+
+<a id="reddit-adaptive-muse-2023"></a>
+
+### reddit-adaptive-muse-2023
+
+- **Reference:** r/gatewaytapes. Web-based binaural beat generator with Muse integration (June 2023).
+- **Type:** community tool announcement
+- **Locator:** [Source](https://www.reddit.com/r/gatewaytapes/comments/14bxrhj)
+- **Relevance and limit:** Describes EEG-modulated audio; tool not run, anecdotal claims not controlled evidence.
+
+<a id="reddit-clickouts-2026"></a>
+
+### reddit-clickouts-2026
+
+- **Reference:** r/gatewaytapes. Hitting a wall of clickouts (January 2026).
+- **Type:** community self-report
+- **Locator:** [Source](https://www.reddit.com/r/gatewaytapes/comments/1qb6y1o)
+- **Relevance and limit:** Perceived discontinuity in recollection during listening; no objective sleep or awareness measurement.
+
+<a id="reddit-clickouts-discussion-2026"></a>
+
+### reddit-clickouts-discussion-2026
+
+- **Reference:** r/gatewaytapes. As someone with sleep issues, for whatever it's worth, even with a click out every session is extremely restful (January 2026).
+- **Type:** community discussion; self-report
+- **Locator:** [Source](https://www.reddit.com/r/gatewaytapes/comments/1q0r0k8)
+- **Relevance and limit:** Illustrates disagreement over terminology, recall and sleep; not a validated physiological distinction.
+
 ## Additional sources awaiting verification
 
 A specific Gateway Intermediate Workbook edition/date and its usage rights remain unverified. Do not assign a source ID or claim an exact carrier/stage schedule until a traceable edition has been identified. Focus 10/12/15 are experiential labels, not measured EEG targets.
