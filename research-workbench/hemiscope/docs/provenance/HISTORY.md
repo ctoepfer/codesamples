@@ -81,6 +81,8 @@ The archived [Gateway program description](SOURCES.md#gateway-program) documents
 - **2024 | Wearable validation.** [Correia, Crosse and Lopez Valdes](SOURCES.md#correia-2024) describe a toolkit for validating ear-level EEG sensors. Their procedures motivate configuration-specific tests, not a claim that Muse's four-channel configuration has passed them.
 - **2025 | Measurement integrity.** [Strobl et al.](SOURCES.md#strobl-2025) examined stimulus-transduction artifacts using phantom and human recordings, especially click trains; [Arpaia et al.](SOURCES.md#arpaia-2025) reviewed artifact detection and categorization for wearable EEG. Together these motivate independent route and negative-control measurements, dropout/contact and quality checks, not proof that a particular headset or artifact algorithm is validated for this project.
 
+**2025-2026 - Contemporary wearable and adaptive-audio research (preliminary).** A Monroe Institute community feasibility program reported by its commercial research partner Neuphoria includes a near-chance result for four-class Focus-condition prediction and an ongoing blinded audio comparison without published outcomes on the reviewed provider page. This is a program report, not independent evidence of state detection or adaptive efficacy. See [neuphoria-research](SOURCES.md#neuphoria-research), [monroe-ama-2025](SOURCES.md#monroe-ama-2025) and the [research watchlist](RESEARCH_WATCHLIST.md).
+
 ## 6. Hemiscope: from historical questions to reproducible experimentation
 
 **Central question:** Can a prespecified controlled contrast be measured reliably enough to distinguish competing explanations in an individual?
