@@ -1,13 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Hardware and endpoint qualification
 
-Proposed bench and operational qualification for any supported EEG acquisition and audio configuration, with optional consented behavioral or physiological accessories. The maintainer's initial reference setup is Muse MU-02, optional Logitech Brio 4K and an as-yet unspecified headphone/DAC chain. These are examples, not prerequisites or defaults for other users. No hardware measurements have been performed. RV-009/014 in [reconciliation](../reviews/REVIEW_RECONCILIATION.md). This expands existing Phase 2 hardware work and informs later Tier 2 timing; it does not advance or waive the physical timing gate.
+Proposed bench and operational qualification for user-supplied external EEG acquisition and audio equipment, with optional consented behavioral or physiological accessories. Hemiscope is software; it does not supply instruments or specify a mandatory equipment list. No hardware measurements have been performed. RV-009/014 in [reconciliation](../reviews/REVIEW_RECONCILIATION.md). This expands existing Phase 2 hardware work and informs later Tier 2 timing; it does not advance or waive the physical timing gate.
 
 ## Acquisition compatibility versus qualification
 
 | Acquisition route | Current scope |
 | --- | --- |
-| Muse MU-02 reference path | Shared PackScope Muse adapter exists; nominal TP9/AF7/AF8/TP10, 256 Hz configuration is an example. Actual firmware, routing, data quality and timing require qualification. |
+| Muse MU-02-specific adapter (one supported route) | Shared PackScope Muse adapter exists; nominal TP9/AF7/AF8/TP10, 256 Hz configuration is an example. Actual firmware, routing, data quality and timing require qualification. |
 | BrainFlow | Shared configurable [raw EEG adapter](../../../packscope/src/packscope/devices/brainflow.py) obtains board sample rate and channel rows; compatible board, installed driver/library, correct labels, units and integration must be verified. No claim that every BrainFlow board has been tested. |
 | Lab Streaming Layer (LSL) | Shared [raw EEG adapter](../../../packscope/src/packscope/devices/lsl.py) accepts configured stream names, channel labels/roles and sample rate. Verify stream identity, units, timing and route; LSL alone is not physical synchronization. |
 | Other/raw EEG adapters | May participate if integrated against the shared [EEG source contract](../../../packscope/src/packscope/devices/base.py), emitting usable timestamped raw EEG frames and correct metadata. No assumption of a shipped adapter for an arbitrary device. |
@@ -20,7 +20,7 @@ Hemiscope's recording entry point accepts generic device descriptors and its cur
 
 Record device model/unit, firmware, acquisition adapter/version, OS and connection, nominal/measured sample rate, effective passband/anti-aliasing where known, channel roles/reference/montage, contact/motion quality, timestamp domain/dropouts, audio route/headphone model/volume and calibration, camera settings if consented, measurement instruments/configuration, procedure, evidence files, tolerances, uncertainty, date and reviewer. Qualification is per endpoint and configuration, not a blanket device capability; changes invalidate relevant qualification until reviewed. State unknown, pending, failed or qualified for a named procedure, not unqualified measurements as zero.
 
-| Endpoint | General capability / qualification requirements | Initial Muse MU-02 reference assessment (not measured qualification) |
+| Endpoint | General capability / qualification requirements | Illustrative 256 Hz four-channel configuration (e.g., Muse MU-02; not measured qualification) |
 | --- | --- | --- |
 | Stage-relative ongoing band power | Timestamped raw EEG, known units, usable bandwidth, sufficient contiguous windows, quality and stage alignment | Candidate subject to gates |
 | Narrowband target SNR and baseline dB | Target within usable passband, sufficient frequency resolution, artifact qualification and matched comparator; analysis extension proposed | Candidate after implementation and qualification |
@@ -30,9 +30,9 @@ Record device model/unit, firmware, acquisition adapter/version, OS and connecti
 | Posterior alpha | Appropriate posterior electrode coverage and valid reference/quality | Inadequate posterior coverage |
 | Source localization / whole-hemisphere synchrony | No such endpoint implemented; source localization would need a separately justified model, montage, method and validation. No broad mental-state or global synchrony claim | Inadequate montage; no such claim |
 | Respiration/ECG | Synchronized qualified sensors/channels when required; no inference from EEG substitution | External qualified sensors needed |
-| Video-assisted motion and eye closure | Optional consented camera and qualified timing/annotation; not EOG, EMG, validated sleep staging, or diagnosis | Brio is one candidate, not a requirement |
+| Video-assisted motion and eye closure | Optional consented camera and qualified timing/annotation; not EOG, EMG, validated sleep staging, or diagnosis | Optional; any compatible qualified camera |
 
-No fixed channel labels, rate, device type or accessory should be required for an endpoint unless its documented measurement method needs that capability. Unknown metadata or an unsupported endpoint is unavailable with a reason, not zero and not silently inferred. If the configuration changes between sessions (including reference, audio route, firmware or adapter), record the change and assess qualification/comparability before pooling; never treat a different configuration as equivalent solely because both devices are supported. The hardware profile is a proposed integration, not a shipped gating contract.
+No fixed channel labels, rate, device type or accessory should be required for an endpoint unless its documented measurement method needs that capability. Unknown metadata or an unsupported endpoint is unavailable with a reason, not zero and not silently inferred. If the configuration changes between sessions (including reference, audio route, firmware or adapter), record the change and assess qualification/comparability before pooling; never treat a different configuration as equivalent solely because both devices are supported. The hardware profile describes external instruments and is a proposed integration, not a shipped gating contract.
 
 ## Device-independent software acceptance (proposed)
 

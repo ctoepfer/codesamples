@@ -36,12 +36,12 @@ Condition-specific IDs, hypotheses, stimulus metadata, descriptive filenames and
 
 ### Hardware qualification
 
-The registry is device-independent: endpoints declare capability requirements, not a default headset, rates or electrode list. The recording profile describes the actual adapter/device/firmware, channel roles/units, route and qualification evidence; unknown is explicit. The maintainer's Muse MU-02 is one example, not a required device. Distinguish source/adapter compatibility, endpoint implementation and measurement qualification. See [hardware qualification](../validation/HARDWARE_QUALIFICATION_PLAN.md).
+The registry is device-independent: endpoints declare capability requirements, not a default headset, rates or electrode list. The recording profile describes the actual adapter/device/firmware, channel roles/units, route and qualification evidence; unknown is explicit. The profile describes external user-supplied equipment, not an instrument furnished or prescribed by Hemiscope. Distinguish source/adapter compatibility, endpoint implementation and measurement qualification. See [hardware qualification](../validation/HARDWARE_QUALIFICATION_PLAN.md).
 
 Record each axis independently of claim evidence or implementation:
 
 - Sampling and analog bandwidth: sample rate, usable passband, anti-aliasing, frequency resolution and artifact limits. Carrier FFR at 380/420 Hz needs sampling strictly above 840 Hz (e.g., at least 1000 Hz), appropriate analog bandwidth and physical timing; sample rate alone is not qualification.
-- Spatial coverage and reference: actual electrode locations, usable channels, reference, and whether the montage supports the intended sensor comparisons. For example, the reference Muse's four sensors do not establish global interhemispheric connectivity or source localization. More channels are not sufficient by themselves.
+- Spatial coverage and reference: actual electrode locations, usable channels, reference, and whether the montage supports the intended sensor comparisons. For example, a four-sensor montage do not establish global interhemispheric connectivity or source localization. More channels are not sufficient by themselves.
 - Timing and acoustic path: measured audio-to-EEG alignment and jitter, channel isolation, output route and calibration; nominal digital level is not SPL.
 
 Gate outcomes independently on their relevant constraints; unknown or inadequate qualification must not be reported as a measured zero or a validated endpoint.

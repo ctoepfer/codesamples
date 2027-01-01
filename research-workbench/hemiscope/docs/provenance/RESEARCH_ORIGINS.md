@@ -51,7 +51,7 @@ Reported unusual experiences may be studied as first-person phenomena. Laborator
 
 ## What different hardware configurations can measure
 
-Hemiscope is designed around compatible raw EEG sources, not a particular headset or fixed set of electrodes. What can be measured depends on the actual device, acquisition adapter, configuration and implemented endpoint. Adapter compatibility alone is not measurement qualification.
+Hemiscope is software, not a hardware product. For physical measurements, users provide compatible external EEG sources and other equipment appropriate to the selected experiment; nothing in this repository includes or prescribes a particular instrument. What can be measured depends on the actual device, acquisition adapter, configuration and implemented endpoint. Adapter compatibility alone is not measurement qualification.
 
 | Measurement | Requirements and limits |
 | --- | --- |
@@ -64,13 +64,13 @@ Hemiscope is designed around compatible raw EEG sources, not a particular headse
 
 The current timing tier concerns software-aligned stages. Phase-referenced evoked responses require physical timing qualification, a suitable recording path and artifact controls. Audio dBFS is not sound pressure at the ear. The actual acoustic route and levels must be qualified before human recordings; listening must be comfortable, consented and immediately stoppable. No scalp EEG configuration in this project can detect quantum states of microtubules. See [project direction](../HEMISCOPE_PROJECT_DIRECTION.md) and [hardware compatibility and qualification](../validation/HARDWARE_QUALIFICATION_PLAN.md).
 
-### Reference example: the maintainer's initial test hardware
+### Example: a 256 Hz four-channel EEG configuration
 
-The maintainer is beginning with a Muse MU-02, a consumer dry-electrode EEG device with four sensors (TP9, AF7, AF8, TP10) and nominal 256 Hz sampling in the reference configuration. This is one example, not required equipment or a default measurement profile for other users.
+Consider an external EEG device configured for four channels (e.g., TP9, AF7, AF8, TP10) at nominal 256 Hz, such as the Muse MU-02 in that configuration. This is only an example of the measurement constraints; it is neither supplied hardware nor a default measurement profile.
 
-At 256 Hz the theoretical Nyquist limit is 128 Hz, so this configuration cannot directly measure 250 or 400 Hz carrier FFR. Its montage also lacks adequate posterior coverage and does not establish brainstem localization or whole-hemisphere connectivity. Qualified per-sensor stage-relative spectral analysis may be feasible. The optional Logitech Brio 4K is a candidate for consented behavioral observations, not a required camera or sleep-stage detector.
+At 256 Hz the theoretical Nyquist limit is 128 Hz, so this configuration cannot directly measure 250 or 400 Hz carrier FFR. Its montage also lacks adequate posterior coverage and does not establish brainstem localization or whole-hemisphere connectivity. Qualified per-sensor stage-relative spectral analysis may be feasible. An optional compatible camera may assist consented behavioral observations; no camera is supplied, and camera observations are not validated sleep staging.
 
-Other compatible users may have different channel layouts, recording bandwidths, timing capabilities and accessories. Evaluate their configuration against the endpoint requirements above rather than importing the Muse-specific limitations or assuming additional hardware makes a proposed endpoint implemented or validated.
+Other external acquisition configurations may have different channel layouts, recording bandwidths, timing capabilities and accessories. Evaluate each against the endpoint requirements above rather than importing the example configuration's limitations or assuming additional hardware makes a proposed endpoint implemented or validated.
 
 ## Blinding integrity checklist
 
