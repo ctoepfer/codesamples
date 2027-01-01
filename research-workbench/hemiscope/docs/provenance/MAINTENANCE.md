@@ -65,6 +65,8 @@ Use the repository's existing decision-record convention (verify before introduc
 7. Test synthetic signals for ongoing vs phase-aligned power and for comparator RMS parity; no EEG claims based on synthetic tests alone.
 8. Run a fast offline test_provenance_docs.py (or registry validation) in CI; treat live DOI/FOIA link checks as an optional maintenance job, not a test dependent on internet availability.
 
+Check changed Markdown for invisible Unicode format or bidirectional control characters before merging; preserve author names and citation meaning when normalizing text.
+
 Only the document anchor/link structure can be validated at this stage. Runtime metadata and coverage of exported public APIs need explicit design approval and implementation.
 
 ## Recommended follow-up sequence
