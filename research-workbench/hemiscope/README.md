@@ -2,7 +2,7 @@
 
 ![Hemiscope concept illustration: tuning forks, stereo audio, staged listening and four EEG channel traces](docs/images/hemiscope-illustration.webp)
 
-*Concept illustration. Waveforms and the version/live badge are illustrative, not measured data or a release status.*
+*Concept illustration. The four example channels, waveforms and version/live badge are illustrative, not hardware requirements, measured data or a release status.*
 
 Research tools for auditory stimulation and EEG: deterministic stereo synthesis, blinded N-of-1 crossover studies, safety-gated open-loop playback, and stage-aligned analysis.
 
@@ -18,6 +18,10 @@ hemiscope --help
 ```
 
 The `audio` extra is only needed for playback through real hardware.
+
+## Hardware compatibility
+
+Hemiscope is designed around device-independent EEG frames and recording metadata, not one headset. The maintainer's initial test configuration is a Muse MU-02, an optional Logitech Brio 4K and a headphone/audio route. Other compatible raw EEG sources may be used through PackScope's acquisition interfaces (including BrainFlow and LSL); actual support depends on the adapter, integration and configuration. A supported recording source is not automatically qualified for every endpoint. No particular headset or camera is required by the research design, and no universal device support or turnkey capture CLI is claimed. See [hardware compatibility and endpoint qualification](docs/validation/HARDWARE_QUALIFICATION_PLAN.md).
 
 ## Layout
 
