@@ -3,7 +3,7 @@
 
 **Date:** 2026-12-09 (updated with approved architecture and UI decisions)  
 **Status:** Approved design direction and frontend spike specification; visual concepts, not yet implemented interfaces.  
-**Related:** [Hemiscope project direction](HEMISCOPE_PROJECT_DIRECTION.md), [PackScope architecture](ARCHITECTURE.md), [Research development roadmap](RESEARCH_DEVELOPMENT_ROADMAP.md), [Technical plan review](TECHNICAL_PLAN_REVIEW.md), [Validity and safety](VALIDITY_AND_SAFETY.md).
+**Related:** [Hemiscope project direction](../hemiscope/docs/HEMISCOPE_PROJECT_DIRECTION.md), [PackScope architecture](../packscope/docs/ARCHITECTURE.md), [Research development roadmap](RESEARCH_DEVELOPMENT_ROADMAP.md), [Technical plan review](TECHNICAL_PLAN_REVIEW.md), [Validity and safety](../packscope/docs/VALIDITY_AND_SAFETY.md).
 
 ## 1. Product identity
 

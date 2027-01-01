@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from packscope.errors import ConfigurationError
-from packscope.workbench_api import WorkbenchEngineService, WorkbenchHttpServer
+from research_workbench.api import WorkbenchEngineService, WorkbenchHttpServer
 
 
 def _get_json(url: str) -> dict:

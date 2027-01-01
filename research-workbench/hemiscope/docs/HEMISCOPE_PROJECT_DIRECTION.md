@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Hemiscope: Project Direction and Shared Architecture
 
-> **Status:** Approved project direction and planning baseline (implementation not yet started). Informed by the [independent technical plan review](TECHNICAL_PLAN_REVIEW.md) and reconciled with the [research development roadmap](RESEARCH_DEVELOPMENT_ROADMAP.md).
+> **Status:** Approved project direction and planning baseline (implementation not yet started). Informed by the [independent technical plan review](../../docs/TECHNICAL_PLAN_REVIEW.md) and reconciled with the [research development roadmap](../../docs/RESEARCH_DEVELOPMENT_ROADMAP.md).
 >
 > **Relationship:** Hemiscope is a companion application to PackScope. The projects share appropriate local measurement infrastructure, but retain separate research workflows, user experiences, entry points, and product identities.
 
@@ -208,7 +208,7 @@ Any study involving people should receive the level of ethics review appropriate
 
 ## 11. Approved development sequence (reconciled with roadmap)
 
-This sequence is reconciled with [RESEARCH_DEVELOPMENT_ROADMAP.md](RESEARCH_DEVELOPMENT_ROADMAP.md) so open-loop experimentation is not blocked behind premature Tier 2 hardware timing or closed-loop infrastructure:
+This sequence is reconciled with [RESEARCH_DEVELOPMENT_ROADMAP.md](../../docs/RESEARCH_DEVELOPMENT_ROADMAP.md) so open-loop experimentation is not blocked behind premature Tier 2 hardware timing or closed-loop infrastructure:
 
 - **Phase 0 — Baseline fixes & technical spikes:** Resolve confirmed PackScope acquisition/frame defects (`F01–F06`, `P01–P02`); run focused spikes for `sounddevice`/`soundfile` stereo routing and isolation, physical Muse MU-02 BLE bring-up (including accelerometer/gyroscope availability for motion-assisted artifact rejection), and the shared React/TypeScript + `uPlot`/`Canvas2D` + `pywebview` UI architecture.
 - **Phase 1 — Open-loop Hemiscope MVP (Tier 1 timing):** Build deterministic `48 kHz` stereo synthesis (binaural, monaural/physical-beat, AM/isochronic, nonbeat controls, plus independently versioned ambient/music/narration layers), mandatory L/R stereo preflight, safe playback with stop/fade-out and underrun audit, staged Baseline → Exposure → Recovery protocols, **first-class blinded N-of-1 crossover schedules**, crash-recoverable binary/JSONL recording, and offline synchronized timeline/spectral review (with exploratory tools clearly distinguished from validated findings).
@@ -244,8 +244,8 @@ The first useful Hemiscope release (open-loop MVP) should be able to:
 
 ## 14. User interface direction
 
-See [PackScope and Hemiscope — UI Design Direction](RESEARCH_WORKBENCH_UI_DESIGN.md) for the shared dark-theme design system, three-mode workflow (`Prepare`, `Run Session`, `Review & Compare`), approved React/TypeScript + `uPlot`/`Canvas2D` + `pywebview` spike direction, scientific presentation guardrails, and prototype acceptance criteria.
+See [PackScope and Hemiscope — UI Design Direction](../../docs/RESEARCH_WORKBENCH_UI_DESIGN.md) for the shared dark-theme design system, three-mode workflow (`Prepare`, `Run Session`, `Review & Compare`), approved React/TypeScript + `uPlot`/`Canvas2D` + `pywebview` spike direction, scientific presentation guardrails, and prototype acceptance criteria.
 
 ## 15. Research-informed priorities & review alignment
 
-See [RESEARCH_DEVELOPMENT_ROADMAP.md](RESEARCH_DEVELOPMENT_ROADMAP.md) for the current approved decision register, parallel development tracks, Tier 1 vs. Tier 2 timing rules, technology adoption table, and gated research backlog, and [TECHNICAL_PLAN_REVIEW.md](TECHNICAL_PLAN_REVIEW.md) for the historical independent audit that informed these updates. Beat-rate ASSR, carrier FFR, ongoing power, aperiodic `1/f` background, sensor connectivity, and self-report remain distinct endpoints; a four-channel Muse MU-02 cannot establish hemisphere synchronization, high-frequency carrier FFR, or reliable occipital alpha. Closed-loop audio remains a significant long-term objective following reliable open-loop capture, replay, and Tier 2 timing qualification; connectivity-driven feedback and named-state classifiers remain deferred/excluded.
+See [RESEARCH_DEVELOPMENT_ROADMAP.md](../../docs/RESEARCH_DEVELOPMENT_ROADMAP.md) for the current approved decision register, parallel development tracks, Tier 1 vs. Tier 2 timing rules, technology adoption table, and gated research backlog, and [TECHNICAL_PLAN_REVIEW.md](../../docs/TECHNICAL_PLAN_REVIEW.md) for the historical independent audit that informed these updates. Beat-rate ASSR, carrier FFR, ongoing power, aperiodic `1/f` background, sensor connectivity, and self-report remain distinct endpoints; a four-channel Muse MU-02 cannot establish hemisphere synchronization, high-frequency carrier FFR, or reliable occipital alpha. Closed-loop audio remains a significant long-term objective following reliable open-loop capture, replay, and Tier 2 timing qualification; connectivity-driven feedback and named-state classifiers remain deferred/excluded.

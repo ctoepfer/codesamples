@@ -10,6 +10,7 @@
 | **Repository** | `https://github.com/ctoepfer/codesamples` |
 | **Planning branch reviewed** | `origin/docs/hemiscope-project-direction` at `2c7c1463fd32bbf982cf3cf8508c0ae2d9aa5cc9` |
 | **PackScope code snapshot** | `ec65b15da7aa3107978cd91f2354806c904f96b8` (`origin/master`; PackScope source/tests identical to local `master` `66ee157`) |
+| **Path note** | This historical review predates the move to `research-workbench/`; the `packscope/…` paths below are as they were at review time. |
 | **Documents inspected** | `packscope/README.md`, `packscope/docs/ARCHITECTURE.md`, `packscope/docs/VALIDITY_AND_SAFETY.md`, `packscope/docs/HEMISCOPE_PROJECT_DIRECTION.md`, `packscope/docs/RESEARCH_WORKBENCH_UI_DESIGN.md`, `packscope/docs/RESEARCH_DEVELOPMENT_ROADMAP.md`, stale duplicate `packscope/docs/PackScope Architecture.md`, Manus research report (`PackScope-Hemiscope-Research-Report.md`, 2026-12-10 UTC), and 4 visual concept assets (2 UI mockups + 2 diagrams) |
 | **OS & runtime** | Linux `7.0.11-76070011-generic` (`x86_64`, `glibc 2.39`), Python `3.12.3` |
 | **Installed core/reporting packages** | `numpy 1.26.4`, `scipy 1.11.4`, `matplotlib 3.6.3`, `Pillow 10.2.0`, `pytest 9.0.3` (note: `pyproject.toml` declares `matplotlib>=3.8`, yet all tests passed on `3.6.3`) |

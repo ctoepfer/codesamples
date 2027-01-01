@@ -35,14 +35,18 @@ APP_META = {
 
 
 def _bootstrap_python_src() -> None:
-    """Ensure bundled or repository src/ is importable before loading packscope/hemiscope."""
+    """Ensure bundled or repository src/ is importable before loading the engine API."""
     here = Path(__file__).resolve().parent
-    candidates = [
-        here / "src",  # Installed under ~/.local/share/packscope-workbench/src
-        here.parents[1] / "src",  # In-repo under packscope/src
-    ]
-    for path in candidates:
-        if (path / "packscope").is_dir() and str(path) not in sys.path:
+    candidates = [(here / "src", "research_workbench")]  # Installed: all packages share one src/
+    if len(here.parents) > 2:  # In-repo: sibling projects under research-workbench/
+        root = here.parents[2]
+        candidates += [
+            (root / "packscope" / "src", "packscope"),
+            (root / "hemiscope" / "src", "hemiscope"),
+            (root / "workbench" / "src", "research_workbench"),
+        ]
+    for path, package in candidates:
+        if (path / package).is_dir() and str(path) not in sys.path:
             sys.path.insert(0, str(path))
 
 
@@ -73,7 +77,7 @@ class _StaticDistServer:
 def _create_server(dist_dir: Path, workspace_dir: Path) -> Any:
     _bootstrap_python_src()
     try:
-        from packscope.workbench_api import WorkbenchEngineService, WorkbenchHttpServer
+        from research_workbench.api import WorkbenchEngineService, WorkbenchHttpServer
 
         service = WorkbenchEngineService(workspace_dir, transport="http")
         return WorkbenchHttpServer(dist_dir, service)

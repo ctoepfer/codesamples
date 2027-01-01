@@ -14,11 +14,13 @@ import sys
 from pathlib import Path
 from typing import Any
 
-_REPO_SRC = Path(__file__).resolve().parents[2] / "src"
-if (_REPO_SRC / "packscope").is_dir() and str(_REPO_SRC) not in sys.path:
-    sys.path.insert(0, str(_REPO_SRC))
+_PROJECTS_ROOT = Path(__file__).resolve().parents[3]
+for _project, _package in (("packscope", "packscope"), ("hemiscope", "hemiscope"), ("workbench", "research_workbench")):
+    _src = _PROJECTS_ROOT / _project / "src"
+    if (_src / _package).is_dir() and str(_src) not in sys.path:
+        sys.path.insert(0, str(_src))
 
-from packscope.workbench_api import WorkbenchEngineService
+from research_workbench.api import WorkbenchEngineService
 
 
 class WorkbenchPythonApi:

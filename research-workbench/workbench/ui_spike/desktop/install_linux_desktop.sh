@@ -20,7 +20,9 @@ mkdir -p "$INSTALL_DIR/dist" "$INSTALL_DIR/src" "$APPS_DIR" "$ICONS_DIR"
 rm -rf "$INSTALL_DIR/dist" "$INSTALL_DIR/src"
 mkdir -p "$INSTALL_DIR/dist" "$INSTALL_DIR/src"
 cp -r "$SPIKE_DIR/dist/." "$INSTALL_DIR/dist/"
-cp -r "$SPIKE_DIR/../src/." "$INSTALL_DIR/src/"
+for project in packscope hemiscope workbench; do
+  cp -r "$SPIKE_DIR/../../$project/src/." "$INSTALL_DIR/src/"
+done
 cp "$SCRIPT_DIR/launch.py" "$INSTALL_DIR/launch.py"
 chmod +x "$INSTALL_DIR/launch.py"
 cp "$SCRIPT_DIR/packscope.svg" "$ICONS_DIR/packscope.svg"

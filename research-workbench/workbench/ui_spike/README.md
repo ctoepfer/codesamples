@@ -28,7 +28,7 @@ Interactive, **synthetic-only** desktop prototypes for both independent research
 ## Run Locally
 
 ```bash
-cd packscope/ui_spike
+cd research-workbench/workbench/ui_spike
 npm install
 npm run test       # Vitest contract & synthetic provider tests
 npm run build      # TypeScript check + production multi-entry Vite build

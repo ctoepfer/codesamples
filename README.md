@@ -36,11 +36,15 @@ The current status is mixed in a healthy way: some drivers are implemented and w
 
 Project documentation, hardware interoperability research, and the Pacific BrewIO architecture and migration plan live under [`brewpanel/docs/`](brewpanel/docs/).
 
-### [packscope](packscope/)
+### [packscope](research-workbench/packscope/)
 
 PackScope is a project for EEG and eye-tracking analysis in packaging and advertising research. The key idea is not to pretend the underlying signals justify stronger claims than they actually support. It is built around provenance, calibration, quality gates, and uncertainty: raw signals stay raw, gaze is calibrated before it is treated as a display coordinate, and interpretation remains separate from the measured data.
 
 The project is deliberately careful about what it does not claim. It is not a medical tool, not a mind-reading system, and not a purchase-prediction engine. It is an exploratory toolkit for researchers who want to study patterns without turning measurement artifacts into certainty.
+
+### [hemiscope](research-workbench/hemiscope/)
+
+Hemiscope is PackScope's companion for auditory-stimulation and EEG research, with deterministic stereo synthesis and blinded N-of-1 studies. Both live under [`research-workbench/`](research-workbench/), along with the UI they share.
 
 ### [Drupal](Drupal/)
 
