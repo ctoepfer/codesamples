@@ -1,5 +1,9 @@
 # Hemiscope
 
+![Hemiscope concept illustration: tuning forks, stereo audio, staged listening and four EEG channel traces](docs/images/hemiscope-illustration.webp)
+
+*Concept illustration. Waveforms and the version/live badge are illustrative, not measured data or a release status.*
+
 Research tools for auditory stimulation and EEG: deterministic stereo synthesis, blinded N-of-1 crossover studies, safety-gated open-loop playback, and stage-aligned analysis.
 
 Hemiscope is exploratory research software. It is not a medical device and makes no therapeutic claims.
