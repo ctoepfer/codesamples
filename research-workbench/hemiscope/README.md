@@ -26,3 +26,7 @@ The `audio` extra is only needed for playback through real hardware.
 | `cli.py` | `hemiscope` command |
 
 See the [project direction](docs/HEMISCOPE_PROJECT_DIRECTION.md) for scope and limits.
+
+## Research origins and evidence
+
+Start with the [research origins guide](docs/provenance/RESEARCH_ORIGINS.md) for the historical and scientific background, hardware limits, and interpretation of results. The [source registry](docs/provenance/SOURCES.md), [feature lineage](docs/provenance/LINEAGE.md) and [proposed hypotheses](docs/provenance/HYPOTHESES.md) distinguish evidence from implementation and future research. See the [provenance maintenance proposal](docs/provenance/MAINTENANCE.md) for planned integration; it does not describe shipped runtime features.
